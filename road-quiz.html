@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技術士 必須科目Ⅰ 建設一般クイズ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap');
+  :root{--bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c28;--border:#2a2a3d;--accent:#4f8cff;--accent2:#ff4f7a;--success:#00e5a0;--warning:#ffb84f;--text:#e8e8f0;--text-dim:#7a7a9a;--mokuhyo1:#4f8cff;--mokuhyo2:#ff6b6b;--mokuhyo3:#00e5a0;--mokuhyo4:#ffb84f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 0 60px}
+
+  /* ── TOP TAB BAR ── */
+  .top-tab-bar{width:100%;background:#0d0d18;border-bottom:1px solid var(--border);display:flex;align-items:stretch;position:sticky;top:0;z-index:100}
+  .top-tab-title{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);padding:14px 16px;white-space:nowrap;border-right:1px solid var(--border)}
+  .top-tab-btn{flex:1;padding:12px 8px;font-size:11px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;border:none;background:transparent;color:var(--text-dim);border-bottom:3px solid transparent;transition:all .15s;line-height:1.3;text-align:center}
+  .top-tab-btn.active{color:var(--text);border-bottom-color:var(--accent);background:rgba(79,140,255,.05)}
+  .top-tab-btn:hover:not(.active){color:var(--text);background:rgba(255,255,255,.03)}
+
+  /* ── PANEL ── */
+  .panel{display:none;width:100%;flex-direction:column;align-items:center;padding:20px 16px}
+  .panel.active{display:flex}
+
+  /* ── SHARED QUIZ UI ── */
+  .quiz-container{width:100%;max-width:700px}
+  .q-header{margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+  .q-header-top{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+  .q-title{font-size:12px;font-family:'Space Mono',monospace;color:var(--accent);letter-spacing:.1em}
+  .q-subtitle{font-size:11px;color:var(--text-dim);font-family:'Space Mono',monospace}
+  .progress-bar-wrap{width:100%;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s ease}
+  .stats{display:flex;gap:16px;margin-top:8px}
+  .stat{font-family:'Space Mono',monospace;font-size:11px;color:var(--text-dim)}
+  .stat span{color:var(--text);font-weight:700}
+  .section-label{font-size:10px;font-family:'Space Mono',monospace;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;margin:18px 0 8px}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mode-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:14px;border-radius:8px;cursor:pointer;text-align:left;transition:all .15s;font-family:'Noto Sans JP',sans-serif}
+  .mode-btn:hover{border-color:var(--accent);background:var(--surface2)}
+  .mode-btn.active{border-color:var(--accent);background:rgba(79,140,255,.1)}
+  .mode-btn-title{font-size:13px;font-weight:700;margin-bottom:3px}
+  .mode-btn-desc{font-size:11px;color:var(--text-dim)}
+  .theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .theme-btn{background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:8px 6px;border-radius:6px;cursor:pointer;font-size:11px;font-family:'Noto Sans JP',sans-serif;transition:all .15s;text-align:center;line-height:1.3}
+  .theme-btn:hover,.theme-btn.active{border-color:var(--accent);background:rgba(79,140,255,.1);color:var(--accent)}
+  .start-btn{width:100%;padding:15px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:all .2s;margin-top:14px}
+  .start-btn:hover{background:#3a7aee;transform:translateY(-1px)}
+  .quiz-wrap{width:100%;max-width:700px;display:none;flex-direction:column;gap:12px}
+  .quiz-wrap.active{display:flex}
+  .flow-header{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+  .flow-theme-name{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px}
+  .flow-steps{display:flex;gap:4px;flex-wrap:wrap}
+  .flow-step{font-size:10px;font-family:'Space Mono',monospace;padding:3px 7px;border-radius:4px;border:1px solid var(--border);color:var(--text-dim);background:var(--surface2);white-space:nowrap}
+  .flow-step.active{border-color:var(--accent);color:var(--accent);background:rgba(79,140,255,.12)}
+  .flow-step.done{border-color:var(--success);color:var(--success);background:rgba(0,229,160,.08)}
+  .question-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;animation:slideIn .2s ease}
+  @keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .q-meta{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .badge{font-size:10px;font-family:'Space Mono',monospace;padding:2px 8px;border-radius:4px;background:var(--surface2);color:var(--text-dim);border:1px solid var(--border)}
+  .badge.step{color:var(--warning);border-color:rgba(255,184,79,.3);background:rgba(255,184,79,.08)}
+  .question-text{font-size:15px;font-weight:700;line-height:1.6;margin-bottom:6px}
+  .context-box{background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:10px 14px;margin:10px 0 0;font-size:12px;color:var(--text-dim);line-height:1.6;display:none}
+  .context-box.show{display:block}
+  .context-label{font-size:10px;font-family:'Space Mono',monospace;color:var(--accent);margin-bottom:4px}
+  .answer-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:13px;font-family:'Noto Sans JP',sans-serif;padding:12px 14px;border-radius:8px;resize:vertical;min-height:70px;transition:border-color .2s;outline:none;margin-top:12px}
+  .answer-input:focus{border-color:var(--accent)}
+  .choices{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+  .choice-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-family:'Noto Sans JP',sans-serif;text-align:left;transition:all .12s;line-height:1.5}
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(79,140,255,.08)}
+  .choice-btn.correct{border-color:var(--success);background:rgba(0,229,160,.1);color:var(--success)}
+  .choice-btn.wrong{border-color:var(--accent2);background:rgba(255,79,122,.1);color:var(--accent2)}
+  .choice-btn:disabled{cursor:default}
+  .answer-reveal{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-top:10px;display:none;animation:fadeIn .18s ease}
+  .answer-reveal.show{display:block}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .answer-label{font-size:10px;font-family:'Space Mono',monospace;color:var(--success);letter-spacing:.08em;margin-bottom:8px}
+  .answer-text{font-size:13px;line-height:1.75;white-space:pre-wrap}
+  .keyword-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .keyword{background:rgba(79,140,255,.12);border:1px solid rgba(79,140,255,.3);color:var(--accent);font-size:11px;padding:2px 9px;border-radius:20px;font-weight:500}
+  .keyword.important{background:rgba(255,184,79,.12);border-color:rgba(255,184,79,.3);color:var(--warning)}
+  .self-eval{display:none;gap:8px;margin-top:10px}
+  .self-eval.show{display:flex}
+  .eval-btn{flex:1;padding:11px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:all .12s}
+  .eval-ok{background:rgba(0,229,160,.1);color:var(--success);border-color:rgba(0,229,160,.3)}
+  .eval-ok:hover{background:rgba(0,229,160,.2)}
+  .eval-ng{background:rgba(255,79,122,.1);color:var(--accent2);border-color:rgba(255,79,122,.3)}
+  .eval-ng:hover{background:rgba(255,79,122,.2)}
+  .action-row{display:flex;gap:8px}
+  .reveal-btn,.next-btn{flex:1;padding:13px;border-radius:8px;font-size:14px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:all .15s;border:none}
+  .reveal-btn{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  .reveal-btn:hover{border-color:var(--accent)}
+  .next-btn{background:var(--accent);color:#fff}
+  .next-btn:hover{background:#3a7aee}
+  .next-btn:disabled{background:var(--border);color:var(--text-dim);cursor:default}
+  .home-exit-btn{width:100%;padding:10px;border-radius:8px;font-size:12px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:all .15s;border:1px solid var(--border);background:transparent;color:var(--text-dim);margin-top:2px}
+  .home-exit-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+  .result-card{width:100%;max-width:700px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:36px 28px;text-align:center;display:none}
+  .result-card.active{display:block}
+  .result-score{font-size:60px;font-family:'Space Mono',monospace;font-weight:700;color:var(--accent);line-height:1;margin-bottom:6px}
+  .result-label{font-size:13px;color:var(--text-dim);margin-bottom:28px}
+  .result-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px;text-align:left}
+  .breakdown-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+  .breakdown-theme{font-size:11px;color:var(--text-dim);margin-bottom:3px}
+  .breakdown-score{font-size:16px;font-family:'Space Mono',monospace;font-weight:700}
+  .good{color:var(--success)}.mid{color:var(--warning)}.bad{color:var(--accent2)}
+  .restart-btn{padding:13px 36px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:all .15s}
+  .restart-btn:hover{background:#3a7aee}
+
+  /* ── 重点計画 専用 ── */
+  .sk-intro{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  .sk-intro-title{font-size:11px;font-family:'Space Mono',monospace;color:var(--accent);letter-spacing:.1em;margin-bottom:8px}
+  .sk-intro-text{font-size:12px;color:var(--text-dim);line-height:1.7}
+  .sk-goals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .sk-goal{border-radius:8px;padding:12px 14px;border:1px solid}
+  .sk-goal-1{border-color:rgba(79,140,255,.3);background:rgba(79,140,255,.06)}
+  .sk-goal-2{border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.06)}
+  .sk-goal-3{border-color:rgba(0,229,160,.3);background:rgba(0,229,160,.06)}
+  .sk-goal-4{border-color:rgba(255,184,79,.3);background:rgba(255,184,79,.06)}
+  .sk-goal-num{font-size:10px;font-family:'Space Mono',monospace;font-weight:700;margin-bottom:4px}
+  .sk-goal-1 .sk-goal-num{color:var(--mokuhyo1)}
+  .sk-goal-2 .sk-goal-num{color:var(--mokuhyo2)}
+  .sk-goal-3 .sk-goal-num{color:var(--mokuhyo3)}
+  .sk-goal-4 .sk-goal-num{color:var(--mokuhyo4)}
+  .sk-goal-name{font-size:12px;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:6px}
+  .sk-goal-points{font-size:11px;color:var(--text-dim);line-height:1.6}
+
+  /* 重点計画クイズのtheme-btnをgoal色で装飾 */
+  .sk-theme-grid .theme-btn[data-theme="0"]:hover,.sk-theme-grid .theme-btn[data-theme="0"].active{border-color:var(--mokuhyo1);color:var(--mokuhyo1);background:rgba(79,140,255,.1)}
+  .sk-theme-grid .theme-btn[data-theme="1"]:hover,.sk-theme-grid .theme-btn[data-theme="1"].active{border-color:var(--mokuhyo2);color:var(--mokuhyo2);background:rgba(255,107,107,.1)}
+  .sk-theme-grid .theme-btn[data-theme="2"]:hover,.sk-theme-grid .theme-btn[data-theme="2"].active{border-color:var(--mokuhyo3);color:var(--mokuhyo3);background:rgba(0,229,160,.1)}
+  .sk-theme-grid .theme-btn[data-theme="3"]:hover,.sk-theme-grid .theme-btn[data-theme="3"].active{border-color:var(--mokuhyo4);color:var(--mokuhyo4);background:rgba(255,184,79,.1)}
+  .sk-flow-name-1{color:var(--mokuhyo1)!important}
+  .sk-flow-name-2{color:var(--mokuhyo2)!important}
+  .sk-flow-name-3{color:var(--mokuhyo3)!important}
+  .sk-flow-name-4{color:var(--mokuhyo4)!important}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP TAB BAR ══ -->
+<div class="top-tab-bar">
+  <div class="top-tab-title">技術士 必須科目Ⅰ</div>
+  <button class="top-tab-btn active" id="tabBtn1" onclick="switchTopTab(1)">📊 予算概要<br><span style="font-size:9px;font-weight:400">6テーマ</span></button>
+  <button class="top-tab-btn" id="tabBtn2" onclick="switchTopTab(2)">🗺️ 社会資本整備<br><span style="font-size:9px;font-weight:400">重点計画・4目標</span></button>
+</div>
+
+<!-- ══════════════════════════════════════
+     PANEL 1: 予算概要ベース（既存）
+══════════════════════════════════════ -->
+<div class="panel active" id="panel1">
+  <div class="quiz-container">
+    <div class="q-header">
+      <div class="q-header-top"><div class="q-title">令和7年度予算概要</div><div class="q-subtitle">Active Recall Quiz</div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="p1_progressBar" style="width:0%"></div></div>
+      <div class="stats">
+        <div class="stat">問題 <span id="p1_statQ">-</span></div>
+        <div class="stat">正解 <span id="p1_statC">-</span></div>
+        <div class="stat">正答率 <span id="p1_statR">-</span></div>
+      </div>
+    </div>
+    <div id="p1_homeScreen">
+      <div class="section-label">出題モード</div>
+      <div class="mode-grid">
+        <button class="mode-btn active" onclick="p1_selectMode('recall')" id="p1_modeRecall"><div class="mode-btn-title">✍️ 記述式</div><div class="mode-btn-desc">書いて答え合わせ。本番形式。</div></button>
+        <button class="mode-btn" onclick="p1_selectMode('choice')" id="p1_modeChoice"><div class="mode-btn-title">🎯 4択式</div><div class="mode-btn-desc">選択肢から選ぶ。素早く確認。</div></button>
+      </div>
+      <div class="section-label">テーマ選択</div>
+      <div class="theme-grid" id="p1_themeGrid">
+        <button class="theme-btn active" data-theme="all" onclick="p1_toggleTheme(this)">全テーマ</button>
+        <button class="theme-btn" data-theme="0" onclick="p1_toggleTheme(this)">T1 防災</button>
+        <button class="theme-btn" data-theme="1" onclick="p1_toggleTheme(this)">T2 予防保全</button>
+        <button class="theme-btn" data-theme="2" onclick="p1_toggleTheme(this)">T3 物流</button>
+        <button class="theme-btn" data-theme="3" onclick="p1_toggleTheme(this)">T4 GX</button>
+        <button class="theme-btn" data-theme="4" onclick="p1_toggleTheme(this)">T5 DX</button>
+        <button class="theme-btn" data-theme="5" onclick="p1_toggleTheme(this)">T6 賑わい</button>
+        <button class="theme-btn" data-theme="weak" onclick="p1_toggleTheme(this)">⚡ 苦手のみ</button>
+      </div>
+      <button class="start-btn" onclick="p1_startQuiz()">スタート →</button>
+    </div>
+    <div class="quiz-wrap" id="p1_quizScreen">
+      <div class="flow-header" id="p1_flowHeader">
+        <div class="flow-theme-name" id="p1_flowThemeName"></div>
+        <div class="flow-steps" id="p1_flowSteps"></div>
+      </div>
+      <div class="question-card" id="p1_questionCard">
+        <div class="q-meta"><span class="badge step" id="p1_qStep"></span><span class="badge" id="p1_qType"></span></div>
+        <div class="question-text" id="p1_questionText"></div>
+        <div class="context-box" id="p1_contextBox"><div class="context-label">▸ 前の問いの答え（参考）</div><div id="p1_contextText"></div></div>
+        <textarea class="answer-input" id="p1_answerInput" placeholder="ここに書く…"></textarea>
+        <div class="choices" id="p1_choicesWrap"></div>
+        <div class="answer-reveal" id="p1_answerReveal"><div class="answer-label">▸ ANSWER</div><div class="answer-text" id="p1_answerText"></div><div class="keyword-list" id="p1_keywordList"></div></div>
+        <div class="self-eval" id="p1_selfEval"><button class="eval-btn eval-ok" onclick="p1_evalAnswer(true)">✓ 正解</button><button class="eval-btn eval-ng" onclick="p1_evalAnswer(false)">✗ 不正解</button></div>
+      </div>
+      <div class="action-row">
+        <button class="reveal-btn" id="p1_revealBtn" onclick="p1_revealAnswer()">答えを見る</button>
+        <button class="next-btn" id="p1_nextBtn" onclick="p1_nextQuestion()" disabled>次へ →</button>
+      </div>
+      <button class="home-exit-btn" onclick="p1_confirmGoHome()">← ホームに戻る</button>
+    </div>
+    <div class="result-card" id="p1_resultScreen">
+      <div class="result-score" id="p1_resultScore"></div>
+      <div class="result-label" id="p1_resultLabel"></div>
+      <div class="result-breakdown" id="p1_resultBreakdown"></div>
+      <button class="restart-btn" onclick="p1_goHome()">もう一度</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PANEL 2: 社会資本整備重点計画（新規）
+══════════════════════════════════════ -->
+<div class="panel" id="panel2">
+  <div class="quiz-container">
+    <div class="q-header">
+      <div class="q-header-top"><div class="q-title">社会資本整備重点計画（第6次）</div><div class="q-subtitle">4重点目標 Active Recall Quiz</div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="p2_progressBar" style="width:0%"></div></div>
+      <div class="stats">
+        <div class="stat">問題 <span id="p2_statQ">-</span></div>
+        <div class="stat">正解 <span id="p2_statC">-</span></div>
+        <div class="stat">正答率 <span id="p2_statR">-</span></div>
+      </div>
+    </div>
+    <div id="p2_homeScreen">
+      <!-- 重点計画の概要カード -->
+      <div class="sk-intro">
+        <div class="sk-intro-title">WHAT IS 第6次社会資本整備重点計画</div>
+        <div class="sk-intro-text">人口減少という危機を好機に変え、一人ひとりが豊かさと安心を実感できる持続可能な活力ある経済・社会を実現するための「インフラ政策の羅針盤」。4つの重点目標を掲げ、インフラマネジメントを核心に据えて社会資本ストックの質的改善と高度化を推進する（2025年策定・計画期間〜2030年度）。</div>
+      </div>
+      <div class="sk-goals">
+        <div class="sk-goal sk-goal-1"><div class="sk-goal-num">重点目標Ⅰ</div><div class="sk-goal-name">活力のある持続可能な地域社会の形成</div><div class="sk-goal-points">● 地域経済の核となる集積づくりと広域連携<br>● 地域の将来像を踏まえたインフラの再構築<br>● 包摂的な共生社会・豊かな生活環境</div></div>
+        <div class="sk-goal sk-goal-2"><div class="sk-goal-num">重点目標Ⅱ</div><div class="sk-goal-name">強靱な国土が支える持続的で力強い経済社会</div><div class="sk-goal-points">● 人流・物流インフラの整備<br>● 事前防災の加速化・深化<br>● 革新的イノベーションの社会実装</div></div>
+        <div class="sk-goal sk-goal-3"><div class="sk-goal-num">重点目標Ⅲ</div><div class="sk-goal-name">インフラ分野が先導するグリーン社会の実現</div><div class="sk-goal-points">● 2050年カーボンニュートラルの実現<br>● 自然共生社会の実現<br>● 資源循環型の経済社会システムの構築</div></div>
+        <div class="sk-goal sk-goal-4"><div class="sk-goal-num">重点目標Ⅳ</div><div class="sk-goal-name">戦略的・計画的な社会資本整備を支える基盤の強化</div><div class="sk-goal-points">● 地方公共団体の管理機能の維持<br>● 担い手の確保・育成・DXによる生産性向上<br>● 新技術・DXによるインフラの価値向上</div></div>
+      </div>
+      <div class="section-label">出題モード</div>
+      <div class="mode-grid">
+        <button class="mode-btn active" onclick="p2_selectMode('recall')" id="p2_modeRecall"><div class="mode-btn-title">✍️ 記述式</div><div class="mode-btn-desc">書いて答え合わせ。本番形式。</div></button>
+        <button class="mode-btn" onclick="p2_selectMode('choice')" id="p2_modeChoice"><div class="mode-btn-title">🎯 4択式</div><div class="mode-btn-desc">選択肢から選ぶ。素早く確認。</div></button>
+      </div>
+      <div class="section-label">重点目標選択</div>
+      <div class="theme-grid sk-theme-grid" id="p2_themeGrid">
+        <button class="theme-btn active" data-theme="all" onclick="p2_toggleTheme(this)">全目標</button>
+        <button class="theme-btn" data-theme="0" onclick="p2_toggleTheme(this)">Ⅰ 地域社会</button>
+        <button class="theme-btn" data-theme="1" onclick="p2_toggleTheme(this)">Ⅱ 強靱・経済</button>
+        <button class="theme-btn" data-theme="2" onclick="p2_toggleTheme(this)">Ⅲ グリーン</button>
+        <button class="theme-btn" data-theme="3" onclick="p2_toggleTheme(this)">Ⅳ 基盤強化</button>
+        <button class="theme-btn" data-theme="weak" onclick="p2_toggleTheme(this)">⚡ 苦手のみ</button>
+      </div>
+      <button class="start-btn" onclick="p2_startQuiz()">スタート →</button>
+    </div>
+    <div class="quiz-wrap" id="p2_quizScreen">
+      <div class="flow-header" id="p2_flowHeader">
+        <div class="flow-theme-name" id="p2_flowThemeName"></div>
+        <div class="flow-steps" id="p2_flowSteps"></div>
+      </div>
+      <div class="question-card" id="p2_questionCard">
+        <div class="q-meta"><span class="badge step" id="p2_qStep"></span><span class="badge" id="p2_qType"></span></div>
+        <div class="question-text" id="p2_questionText"></div>
+        <div class="context-box" id="p2_contextBox"><div class="context-label">▸ 前の問いの答え（参考）</div><div id="p2_contextText"></div></div>
+        <textarea class="answer-input" id="p2_answerInput" placeholder="ここに書く…"></textarea>
+        <div class="choices" id="p2_choicesWrap"></div>
+        <div class="answer-reveal" id="p2_answerReveal"><div class="answer-label">▸ ANSWER</div><div class="answer-text" id="p2_answerText"></div><div class="keyword-list" id="p2_keywordList"></div></div>
+        <div class="self-eval" id="p2_selfEval"><button class="eval-btn eval-ok" onclick="p2_evalAnswer(true)">✓ 正解</button><button class="eval-btn eval-ng" onclick="p2_evalAnswer(false)">✗ 不正解</button></div>
+      </div>
+      <div class="action-row">
+        <button class="reveal-btn" id="p2_revealBtn" onclick="p2_revealAnswer()">答えを見る</button>
+        <button class="next-btn" id="p2_nextBtn" onclick="p2_nextQuestion()" disabled>次へ →</button>
+      </div>
+      <button class="home-exit-btn" onclick="p2_confirmGoHome()">← ホームに戻る</button>
+    </div>
+    <div class="result-card" id="p2_resultScreen">
+      <div class="result-score" id="p2_resultScore"></div>
+      <div class="result-label" id="p2_resultLabel"></div>
+      <div class="result-breakdown" id="p2_resultBreakdown"></div>
+      <button class="restart-btn" onclick="p2_goHome()">もう一度</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   TOP TAB SWITCH
+════════════════════════════════════════ */
+function switchTopTab(n){
+  [1,2].forEach(i=>{
+    document.getElementById('panel'+i).classList.toggle('active',i===n);
+    document.getElementById('tabBtn'+i).classList.toggle('active',i===n);
+  });
+}
+
+/* ════════════════════════════════════════
+   PANEL 1 DATA: 予算概要ベース（6テーマ）
+════════════════════════════════════════ */
+const P1_THEMES=[
+  {name:"T1 防災・減災・国土強靱化",short:"T1 防災",steps:[
+    {stepLabel:"(1)観点",type:"観点＋課題テーマを答えよ",q:"【(1)】3つの観点の名前と、各観点から導かれる課題テーマを答えよ",hint:"",context:null,answer:"①機能維持の観点　→　ネットワークの信頼性確保\n②構造安全の観点　→　道路構造物の耐災性強化\n③DX・管理の観点　→　迅速な情報収集と道路啓開",keywords:["機能維持","ネットワークの信頼性確保","構造安全","道路構造物の耐災性強化","DX・管理","迅速な情報収集と道路啓開"],important:["機能維持","構造安全","DX・管理"],choices:["①機能維持→ネットワーク信頼性確保　②構造安全→耐災性強化　③DX・管理→迅速な情報収集と道路啓開","①経済性→LCC低減　②技術DX→点検効率化　③組織→広域連携","①生産性→省人化　②機能性→スマートIC　③持続性→モーダルシフト","①エネルギー→充電拠点整備　②技術環境→GX建機　③交通行動→公共交通転換"]},
+    {stepLabel:"(1)観点①",type:"現状と課題",q:"【観点①：機能維持】課題テーマ「ネットワークの信頼性確保」について現状・原因・課題を述べよ",hint:"ミッシングリンク・暫定2車線 → 代替路なし → リダンダンシー",context:null,answer:"【現状】高規格道路にミッシングリンクや暫定2車線区間が多く存在する\n【原因】災害で一部寸断されると代替路が機能せず、救急救命・物資輸送が途絶するリスクがある\n【課題】道路ネットワークのリダンダンシー（多重性）を確保すること",keywords:["ミッシングリンク","暫定2車線","代替路","救急救命","リダンダンシー"],important:["リダンダンシー"],choices:["現状:ミッシングリンク・暫定2車線 → 代替路機能せず → 課題:リダンダンシー確保","現状:老朽化進行 → 落橋・法面崩壊リスク → 課題:耐震補強・法面対策","現状:ドローンAI活用が一部 → 道路啓開遅れ → 課題:防災DX推進","現状:担い手不足 → 復旧困難 → 課題:i-Construction 2.0推進"]},
+    {stepLabel:"(1)観点②",type:"現状と課題",q:"【観点②：構造安全】課題テーマ「道路構造物の耐災性強化」について現状・原因・課題を述べよ",hint:"高度経済成長期の老朽化 → 落橋・法面崩壊 → 耐震補強",context:null,answer:"【現状】高度経済成長期に整備された橋梁・トンネルの老朽化が進行\n【原因】大規模地震や激甚化する豪雨時に落橋・法面崩壊のリスクが高まっている\n【課題】耐震補強や法面対策を加速させ、構造的脆弱性を克服すること",keywords:["高度経済成長期","老朽化","落橋","法面崩壊","耐震補強"],important:["耐震補強","落橋"],choices:["現状:老朽化進行 → 落橋・法面崩壊リスク → 課題:耐震補強・法面対策加速","現状:ミッシングリンク → 代替路なし → 課題:リダンダンシー確保","現状:ドローンAI一部のみ → 道路啓開遅延 → 課題:防災DX推進","現状:担い手不足 → 復旧困難 → 課題:自動施工導入"]},
+    {stepLabel:"(1)観点③",type:"現状と課題",q:"【観点③：DX・管理】課題テーマ「迅速な情報収集と道路啓開」について現状・原因・課題を述べよ",hint:"ドローン・AI活用が一部のみ → 道路啓開遅れ → 防災DX",context:null,answer:"【現状】発災直後の初動対応でドローン・AIの活用が一部に留まっている\n【原因】被災状況把握に時間を要し、緊急車両の通行ルート確保（道路啓開）が遅れる懸念がある\n【課題】防災DXを推進し実効性の高い道路啓開体制を構築すること",keywords:["ドローン","AI","初動対応","被災状況把握","緊急車両","道路啓開","防災DX"],important:["道路啓開","防災DX"],choices:["現状:ドローンAI一部のみ → 道路啓開遅れ → 課題:防災DX推進","現状:老朽化 → 落橋リスク → 課題:耐震補強","現状:ミッシングリンク → 代替路なし → 課題:リダンダンシー確保","現状:担い手不足 → 復旧困難 → 課題:i-Construction 2.0"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】3つの課題のうち最重要課題とその理由を答えよ",hint:"命に最も直結するのは？",context:"①リダンダンシー確保\n②耐震補強・法面対策\n③防災DX・道路啓開",answer:"最重要課題：道路ネットワークのリダンダンシー（多重性）を確保すること\n\n理由：一か所の寸断が救急救命・物資輸送の完全途絶に直結するため、ネットワーク全体の多重化が最も根本的な対策となるから",keywords:["リダンダンシー","多重性","救急救命","物資輸送"],important:["リダンダンシー"],choices:["リダンダンシー確保 — 一か所の寸断が救急救命途絶に直結するため","耐震補強 — 地震が最大リスクで構造安全が最優先のため","防災DX・道路啓開 — 初動対応の速さが全体の成否を決めるため","担い手確保 — 復旧人員がいなければ何もできないため"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】最重要課題に対する解決策を3つ答えよ",hint:"4車線化・ダブルネット・ミッシングリンクの3つ",context:"最重要課題：リダンダンシー（多重性）の確保",answer:"①暫定2車線の4車線化（トンネル・橋梁含む優先区間）\n②ダブルネットワークの強化（直轄国道＋高規格道路の組み合わせ）\n③ミッシングリンクの解消・孤立集落防止ネットワークの構築",keywords:["4車線化","ダブルネットワーク","ミッシングリンク解消","孤立集落防止"],important:["4車線化","ダブルネットワーク"],choices:["①4車線化　②ダブルネットワーク強化　③ミッシングリンク解消","①群マネ推進　②点検支援技術カタログ　③集約撤去","①自動物流道路　②ダブル連結トラック　③NeLOSS","①ほこみち　②ゾーン30プラス　③道の駅防災拠点化"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:ストック効果 / 懸念:担い手不足 / 対応:i-Con2.0",context:null,answer:"【波及効果】平常時も渋滞緩和・物流効率化が進み地域経済が活性化（ストック効果）\n【懸念事項】人口減少で地域建設業の担い手が不足し、迅速な災害復旧対応が困難になるリスク\n【対応策】i-Construction 2.0を推進し、AIや自動施工技術で少人員でも迅速な被災状況把握・土砂撤去が可能な体制を構築する",keywords:["ストック効果","担い手不足","i-Construction 2.0","自動施工"],important:["i-Construction 2.0","ストック効果"],choices:["波及:ストック効果 / 懸念:担い手不足 / 対応:i-Construction 2.0・自動施工","波及:物流コスト削減 / 懸念:サイバー攻撃 / 対応:通信冗長化・緊急停止プロトコル","波及:CO2削減 / 懸念:初期コスト増 / 対応:PFI・サーキュラーエコノミー","波及:健康増進 / 懸念:合意形成難航 / 対応:道路協力団体・エリアマネジメント"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:公衆の安全 / 持続性:LCC・予防保全",context:null,answer:"【技術者倫理】公衆の安全・健康・福利を最優先に考え、予算や工期の制約があっても基準を遵守し誠実に対応する\n【社会の持続性】ライフサイクルコスト（LCC）を考慮し予防保全型メンテナンスを徹底することで、良好なインフラを次世代へ継承する",keywords:["公衆の安全","基準遵守","LCC","予防保全","次世代継承"],important:["公衆の安全","LCC"],choices:["倫理:公衆の安全最優先・基準遵守 / 持続性:LCC・予防保全・次世代継承","倫理:プライバシー保護・透明性 / 持続性:デジタルデバイド防止","倫理:環境価値優先 / 持続性:ネイチャーポジティブ・GXを経済成長の機会","倫理:誰一人取り残さない / 持続性:シビックプライド醸成"]}
+  ]},
+  {name:"T2 予防保全型メンテナンス",short:"T2 予防保全",steps:[
+    {stepLabel:"(1)観点",type:"観点＋課題テーマを答えよ",q:"【(1)】3つの観点の名前と、各観点から導かれる課題テーマを答えよ",hint:"",context:null,answer:"①経済性の観点　→　トータルコストの縮減\n②技術・DXの観点　→　点検・診断の高度化と効率化\n③組織・マネジメントの観点　→　持続可能な管理体制の構築",keywords:["経済性","トータルコストの縮減","技術・DX","点検・診断の高度化と効率化","組織・マネジメント","持続可能な管理体制の構築"],important:["経済性","トータルコストの縮減","技術・DX","組織・マネジメント"],choices:["①経済性→トータルコスト縮減　②技術DX→点検診断の高度化・効率化　③組織→持続可能な管理体制構築","①機能維持→ネットワーク信頼性　②構造安全→耐災性強化　③DX→道路啓開","①生産性→省人化　②機能性→スマートIC　③持続性→モーダルシフト","①エネルギー→充電拠点　②技術環境→GX建機　③交通行動→公共交通転換"]},
+    {stepLabel:"(1)観点①",type:"現状と課題",q:"【観点①：経済性】課題テーマ「トータルコストの縮減」について現状・原因・課題を述べよ",hint:"事後保全 → LCC膨大・財政圧迫 → 課題は？",context:null,answer:"【現状】損傷が深刻化してから修繕を行う「事後保全」が依然として多い\n【原因】将来的な修繕費用が膨大となり地方自治体の財政を圧迫している\n【課題】予防保全へ早期に移行し、LCC（ライフサイクルコスト）の低減と平準化を図ること",keywords:["事後保全","修繕費膨大","地方財政圧迫","予防保全","LCC低減","平準化"],important:["LCC低減","予防保全"],choices:["現状:事後保全多い → 財政圧迫 → 課題:予防保全移行・LCC低減","現状:点検人員不足 → 品質低下 → 課題:ドローン・AI画像解析","現状:技術職員不足 → メンテ困難 → 課題:広域連携・群マネ","現状:老朽化加速 → 落橋リスク → 課題:耐震補強"]},
+    {stepLabel:"(1)観点②",type:"現状と課題",q:"【観点②：技術・DX】課題テーマ「点検・診断の高度化と効率化」について現状・原因・課題を述べよ",hint:"膨大な点検 → 限られた人員・目視限界 → ドローン・AI",context:null,answer:"【現状】膨大なインフラ点検を限られた人員で実施しなければならない\n【原因】目視点検だけでは質の確保に限界があり、作業効率も上がらない\n【課題】ドローンやAI画像解析等を導入し、点検の質を確保しつつ作業効率を高めること",keywords:["点検量膨大","限られた人員","目視限界","ドローン","AI画像解析","点検効率化"],important:["AI画像解析","ドローン"],choices:["現状:膨大な点検・人員不足・目視限界 → 課題:ドローン・AI画像解析で効率化","現状:事後保全多い → 財政圧迫 → 課題:予防保全・LCC低減","現状:技術職員不足 → 個別管理困難 → 課題:群マネ・広域連携","現状:老朽化 → 落橋リスク → 課題:耐震補強"]},
+    {stepLabel:"(1)観点③",type:"現状と課題",q:"【観点③：組織・マネジメント】課題テーマ「持続可能な管理体制の構築」について現状・原因・課題を述べよ",hint:"市区町村の技術職員・予算不足 → 個別管理の限界 → 広域連携",context:null,answer:"【現状】市区町村において技術職員や予算が不足している\n【原因】個別の施設管理では適切なメンテナンスサイクルの維持が困難となっている\n【課題】広域連携や多分野連携により、効率的な維持管理体制を構築すること",keywords:["市区町村","技術職員不足","予算不足","個別管理の限界","広域連携","多分野連携"],important:["広域連携"],choices:["現状:市区町村の職員・予算不足 → 個別管理困難 → 課題:広域連携・多分野連携","現状:膨大な点検 → 目視限界 → 課題:ドローン・AI活用","現状:事後保全多い → 財政圧迫 → 課題:予防保全移行","現状:担い手不足 → 復旧困難 → 課題:i-Construction 2.0"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】最重要課題を答えよ",hint:"事後保全から何へ？キーワードはLCC",context:"①LCC低減・予防保全移行\n②ドローン・AI点検効率化\n③広域連携・管理体制構築",answer:"予防保全へ早期に移行し、ライフサイクルコスト（LCC）の低減と平準化を図ること",keywords:["予防保全","LCC低減","平準化"],important:["LCC低減"],choices:["予防保全へ早期移行・LCC低減と平準化","ドローン・AI画像解析で点検の質と効率を高めること","群マネで一括発注・点検共同化を推進すること","インフラストックの集約・撤去を検討すること"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】解決策を3つ答えよ",hint:"群マネ・カタログ・集約の3つ",context:"最重要課題：予防保全へ早期移行・LCC低減",answer:"①地域インフラ群再生戦略マネジメント（群マネ）：一括発注・点検共同化\n②点検支援技術性能カタログ活用：AI・センサーで省力化\n③集約・撤去の検討：インフラストック適正化",keywords:["群マネ","点検支援技術性能カタログ","一括発注","集約・撤去","インフラストック適正化"],important:["群マネ","点検支援技術性能カタログ"],choices:["①群マネ（一括発注・点検共同化）　②点検支援技術性能カタログ　③集約・撤去","①4車線化　②ダブルネットワーク　③ミッシングリンク解消","①自動物流道路　②ダブル連結トラック　③NeLOSS","①ほこみち　②ゾーン30プラス　③道の駅防災拠点化"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:重大事故防止 / 懸念:移行期の二重負担 / 対応:BIM/CIM",context:null,answer:"【波及効果】道路陥没等の重大事故を未然に防ぎ、長期的な道路の信頼性・安全性が向上する\n【懸念事項】移行期に事後保全と予防的措置の両方に予算・人員が必要で現場の供給能力が不足する\n【対応策】BIM/CIMで設計から管理まで効率化、迂回路の本線活用等の施工工夫で工期短縮・交通影響を最小化",keywords:["重大事故防止","二重負担","供給能力不足","BIM/CIM","迂回路本線活用","工期短縮"],important:["BIM/CIM","二重負担"],choices:["波及:重大事故防止 / 懸念:移行期の二重負担 / 対応:BIM/CIM・迂回路本線活用","波及:ストック効果 / 懸念:担い手不足 / 対応:i-Construction 2.0","波及:CO2削減 / 懸念:初期コスト増 / 対応:PFI・サーキュラーエコノミー","波及:健康増進 / 懸念:合意形成難航 / 対応:道路協力団体"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:客観診断・優先順位 / 持続性:将来世代への負担",context:null,answer:"【技術者倫理】事実に基づいた客観的な診断を行い、優先順位を明確にして公衆の安全に直結する修繕を誠実に提言する\n【社会の持続性】限られた資源を有効活用し、将来世代に過度な維持管理負担を残さない持続可能なメンテナンスサイクルを確立する",keywords:["客観診断","優先順位明確化","誠実な提言","将来世代","過度な負担回避"],important:["客観診断","将来世代"],choices:["倫理:客観診断・優先順位明確化 / 持続性:将来世代への負担軽減","倫理:公衆の安全・基準遵守 / 持続性:LCC・予防保全","倫理:プライバシー保護 / 持続性:デジタルデバイド防止","倫理:誰一人取り残さない / 持続性:シビックプライド醸成"]}
+  ]},
+  {name:"T3 物流2024年問題",short:"T3 物流",steps:[
+    {stepLabel:"(1)観点",type:"観点＋課題テーマを答えよ",q:"【(1)】3つの観点の名前と、各観点から導かれる課題テーマを答えよ",hint:"",context:null,answer:"①生産性の観点　→　輸送能力の抜本的強化\n②機能性の観点　→　シームレスなネットワークの構築\n③持続性の観点　→　多様な交通モードの連携強化",keywords:["生産性","輸送能力の抜本的強化","機能性","シームレスなネットワークの構築","持続性","多様な交通モードの連携強化"],important:["生産性","輸送能力の抜本的強化","機能性","持続性"],choices:["①生産性→輸送能力の抜本的強化　②機能性→シームレスなネットワーク構築　③持続性→多様な交通モードの連携強化","①経済性→トータルコスト縮減　②技術DX→点検効率化　③組織→広域連携","①機能維持→ネットワーク信頼性　②構造安全→耐災性強化　③DX→道路啓開","①エネルギー→充電拠点　②技術環境→GX建機　③交通行動→公共交通転換"]},
+    {stepLabel:"(1)観点①",type:"現状と課題",q:"【観点①：生産性】課題テーマ「輸送能力の抜本的強化」について現状・原因・課題を述べよ（2030年の数字も）",hint:"ドライバー不足 → 2030年に約34%不足 → 省人化・自動化",context:null,answer:"【現状】物流の「2024年問題」によりドライバー不足が深刻化している\n【原因】2030年度には輸送力が約34%不足し、物流網の維持が困難になる見通し\n【課題】人手に頼らない省人化・自動化された輸送システムを構築し輸送能力を維持すること",keywords:["2024年問題","ドライバー不足","2030年","34%不足","省人化","自動化"],important:["34%不足","省人化"],choices:["現状:ドライバー不足 → 2030年に34%不足 → 課題:省人化・自動化システム構築","現状:アクセス不足・渋滞 → 速達性低下 → 課題:スマートIC・ミッシングリンク解消","現状:荷役時間ロス → モーダルシフト進まず → 課題:モビリティハブ整備","現状:担い手不足 → 物流停止 → 課題:i-Construction 2.0"]},
+    {stepLabel:"(1)観点②",type:"現状と課題",q:"【観点②：機能性】課題テーマ「シームレスなネットワークの構築」について現状・原因・課題を述べよ",hint:"アクセス不足・渋滞 → 速達性・時間信頼性 → スマートIC",context:null,answer:"【現状】主要拠点から高速道路へのアクセス不足や渋滞箇所が残されている\n【原因】物流の速達性や時間信頼性が損なわれ、無駄な労働時間が発生している\n【課題】ミッシングリンク解消やスマートICの整備により、滞りのない物流網を構築すること",keywords:["アクセス不足","渋滞","速達性","時間信頼性","スマートIC","ミッシングリンク解消"],important:["スマートIC","時間信頼性"],choices:["現状:アクセス不足・渋滞 → 速達性・時間信頼性低下 → 課題:スマートIC・ミッシングリンク解消","現状:ドライバー不足 → 34%不足 → 課題:省人化・自動化","現状:荷役時間長い → 共同配送進まず → 課題:モビリティハブ整備","現状:サイバーリスク増大 → 物流停止 → 課題:通信冗長化"]},
+    {stepLabel:"(1)観点③",type:"現状と課題",q:"【観点③：持続性】課題テーマ「多様な交通モードの連携強化」について現状・原因・課題を述べよ",hint:"道路・鉄道・港湾の接続部 → 荷役時間 → モーダルシフト → モビリティハブ",context:null,answer:"【現状】道路・鉄道・港湾等の接続部（拠点）における荷役作業に多くの時間を要している\n【原因】共同配送やモーダルシフトが進まず、積載効率も低いままである\n【課題】モビリティ・ハブ等の拠点整備により、スムーズな積み替えと効率化を図ること",keywords:["接続部","荷役作業","共同配送","モーダルシフト","積載効率","モビリティハブ"],important:["モーダルシフト","モビリティハブ"],choices:["現状:接続部での荷役時間ロス → モーダルシフト進まず → 課題:モビリティハブ整備","現状:ドライバー不足 → 34%不足 → 課題:自動化システム","現状:アクセス不足・渋滞 → 時間信頼性低下 → 課題:スマートIC","現状:サイバーリスク → 物流停止 → 課題:緊急停止プロトコル"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】最重要課題を答えよ",hint:"省人化・自動化がキー",context:"①省人化・自動化システム構築\n②スマートIC・ミッシングリンク解消\n③モビリティハブ整備",answer:"人手に頼らない省人化・自動化された輸送システムを構築し、輸送能力を維持すること",keywords:["省人化","自動化","輸送システム","輸送能力維持"],important:["省人化","自動化"],choices:["省人化・自動化された輸送システム構築・輸送能力維持","スマートIC整備・ミッシングリンク解消で物流網を滞りなく","モビリティハブ整備でモーダルシフト・積載効率向上","サイバー対策強化で物流の安定性を確保"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】解決策を3つ答えよ",hint:"自動物流道路・ダブル連結・NeLOSSの3つ",context:"最重要課題：省人化・自動化された輸送システム構築",answer:"①自動物流道路（Auto-flow Road）：路肩・地下活用、自動運転カートで24時間輸送\n②ダブル連結トラック：通行区間拡充・大型駐車マス整備、1台で2台分\n③物流DX（NeLOSS等）：AI・量子コンピュータで配車最適化・積載率向上・荷待ち時間削減",keywords:["自動物流道路","Auto-flow Road","ダブル連結トラック","NeLOSS","量子コンピュータ","荷待ち時間削減"],important:["自動物流道路","NeLOSS"],choices:["①自動物流道路(Auto-flow Road)　②ダブル連結トラック　③物流DX(NeLOSS)","①群マネ　②点検支援技術カタログ　③集約・撤去","①ペロブスカイト太陽電池　②走行中給電　③急速充電器","①ITパイロット　②3Dデータ共有基盤　③遠隔臨場"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:労働環境改善・GX / 懸念:サイバー攻撃 / 対応:冗長化・緊急停止プロトコル",context:null,answer:"【波及効果】ドライバーの労働環境改善、定時性向上による地域産業の国際競争力強化、脱炭素化（GX）にも寄与\n【懸念事項】V2X等の情報通信への依存度増大によりサイバー攻撃・通信障害で物流が停止するリスク\n【対応策】通信網の冗長化・バックアップ電源確保・無人車両を安全に停止させる緊急停止プロトコルの策定",keywords:["労働環境改善","国際競争力","GX","V2X","サイバー攻撃","通信冗長化","緊急停止プロトコル"],important:["緊急停止プロトコル","サイバー攻撃"],choices:["波及:労働環境改善・GX / 懸念:サイバー攻撃 / 対応:冗長化・緊急停止プロトコル","波及:ストック効果 / 懸念:担い手不足 / 対応:i-Construction 2.0","波及:重大事故防止 / 懸念:二重負担 / 対応:BIM/CIM","波及:健康増進 / 懸念:合意形成難航 / 対応:道路協力団体"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:物流は生命線 / 持続性:モーダルシフト・CN",context:null,answer:"【技術者倫理】物流が国民生活の生命線であることを自覚し、新技術導入に際しても安全性と信頼性を最優先に確保する\n【社会の持続性】労働力不足という構造的課題に対し、モーダルシフトやカーボンニュートラルの視点を取り入れた持続可能な物流システムを目指す",keywords:["物流は生命線","安全性・信頼性最優先","モーダルシフト","カーボンニュートラル"],important:["物流は生命線","モーダルシフト"],choices:["倫理:物流は生命線・安全性最優先 / 持続性:モーダルシフト・カーボンニュートラル","倫理:公衆の安全・基準遵守 / 持続性:LCC・予防保全","倫理:プライバシー保護 / 持続性:デジタルデバイド防止","倫理:誰一人取り残さない / 持続性:シビックプライド"]}
+  ]},
+  {name:"T4 カーボンニュートラル（GX）",short:"T4 GX",steps:[
+    {stepLabel:"(1)観点",type:"観点＋課題テーマを答えよ",q:"【(1)】3つの観点の名前と、各観点から導かれる課題テーマを答えよ",hint:"",context:null,answer:"①エネルギーの観点　→　インフラの脱炭素機能の高度化\n②技術・環境の観点　→　建設・維持管理時の排出削減\n③交通・行動の観点　→　低炭素な物流・人流への転換",keywords:["エネルギー","インフラの脱炭素機能の高度化","技術・環境","建設・維持管理時の排出削減","交通・行動","低炭素な物流・人流への転換"],important:["エネルギー","技術・環境","交通・行動"],choices:["①エネルギー→インフラの脱炭素機能高度化　②技術環境→建設維持管理時の排出削減　③交通行動→低炭素な物流人流への転換","①経済性→トータルコスト縮減　②技術DX→点検効率化　③組織→広域連携","①機能維持→ネットワーク信頼性　②構造安全→耐災性強化　③DX→道路啓開","①生産性→省人化　②機能性→スマートIC　③持続性→モーダルシフト"]},
+    {stepLabel:"(1)観点①",type:"現状と課題",q:"【観点①：エネルギー】課題テーマ「インフラの脱炭素機能の高度化」について現状・原因・課題を述べよ",hint:"EV・水素インフラが道半ば → 次世代車転換進まない → 充電充填拠点整備",context:null,answer:"【現状】EV・水素自動車の普及に向けたインフラ整備が道半ばである\n【原因】次世代自動車への転換が進まず、運輸部門の排出削減が滞っている\n【課題】道路空間を活用した充電・充填拠点の整備やエネルギー供給拠点化を進めること",keywords:["EV","水素自動車","充電充填拠点整備","次世代自動車","エネルギー供給拠点化"],important:["充電充填拠点整備"],choices:["現状:EV・水素インフラ不足 → 次世代車転換遅延 → 課題:充電充填拠点整備・エネルギー供給拠点化","現状:化石燃料建機が一般的 → LCCでCO2削減不十分 → 課題:GX建機・低炭素材料導入","現状:自家用車依存 → 排出原単位高い → 課題:モーダルシフト・ダブル連結トラック","現状:初期コスト増大 → 導入遅延 → 課題:PFI・サーキュラーエコノミー型設計"]},
+    {stepLabel:"(1)観点②",type:"現状と課題",q:"【観点②：技術・環境】課題テーマ「建設・維持管理時の排出削減」について現状・原因・課題を述べよ",hint:"化石燃料建機・一般材料 → ライフサイクルCO2削減不十分 → GX建機・低炭素材料",context:null,answer:"【現状】道路工事において化石燃料を使用する建機や通常の材料が一般的である\n【原因】ライフサイクル全体でのCO2排出削減が不十分となっている\n【課題】低炭素材料の活用やGX建機（電動建機）の導入を徹底し環境負荷を低減すること",keywords:["化石燃料建機","低炭素材料","GX建機","電動建機","中温化アスファルト","ライフサイクルCO2"],important:["GX建機","低炭素材料"],choices:["現状:化石燃料建機・一般材料 → LCCでCO2削減不十分 → 課題:GX建機・低炭素材料","現状:EV・水素インフラ不足 → 次世代車転換遅れ → 課題:充電充填拠点整備","現状:自家用車依存 → 排出原単位高い → 課題:モーダルシフト","現状:初期コスト増 → 導入遅延 → 課題:LCC評価・PFI"]},
+    {stepLabel:"(1)観点③",type:"現状と課題",q:"【観点③：交通・行動】課題テーマ「低炭素な物流・人流への転換」について現状・原因・課題を述べよ",hint:"自家用車・中小型トラック依存 → CO2排出原単位高い → 公共交通転換・ダブル連結",context:null,answer:"【現状】移動手段が自家用車や中小型トラックに依存している\n【原因】移動あたりのCO2排出原単位が高い輸送構造が維持されている\n【課題】公共交通への転換やダブル連結トラックによる輸送効率化を推進し、移動に伴う排出量を削減すること",keywords:["自家用車依存","CO2排出原単位","公共交通転換","ダブル連結トラック","輸送効率化"],important:["排出原単位","公共交通転換"],choices:["現状:自家用車・中小型トラック依存 → CO2排出原単位高い → 課題:公共交通転換・ダブル連結","現状:EV・水素インフラ不足 → 次世代車転換遅れ → 課題:充電充填拠点","現状:化石燃料建機 → LCCでCO2削減不十分 → 課題:GX建機","現状:初期コスト増 → 導入遅延 → 課題:PFI・サーキュラーエコノミー"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】最重要課題を答えよ",hint:"道路空間を活用して充電・充填と○○供給拠点化",context:"①充電充填拠点整備\n②GX建機・低炭素材料\n③公共交通転換・ダブル連結",answer:"道路空間を活用した充電・充填拠点の整備やエネルギー供給拠点化を進めること",keywords:["道路空間活用","充電充填拠点","エネルギー供給拠点化"],important:["エネルギー供給拠点化"],choices:["道路空間を活用した充電・充填拠点整備・エネルギー供給拠点化","GX建機・低炭素材料でライフサイクルCO2を削減すること","公共交通転換・ダブル連結トラックで排出原単位を低減すること","PFI・サーキュラーエコノミーで初期コストを抑制すること"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】解決策を3つ答えよ",hint:"ペロブスカイト・走行中給電・急速充電器の3つ",context:"最重要課題：充電充填拠点整備・エネルギー供給拠点化",answer:"①ペロブスカイト太陽電池を道の駅・SA・PA・法面に設置しエネルギー自給自足\n②走行中給電技術（非接触給電）の社会実装加速でEV航続距離問題解決\n③急速充電器の重点設置・道路管理車両100%次世代自動車転換",keywords:["ペロブスカイト太陽電池","走行中給電","非接触給電","急速充電器","100%次世代自動車転換"],important:["ペロブスカイト太陽電池","走行中給電"],choices:["①ペロブスカイト太陽電池　②走行中給電（非接触）　③急速充電器・管理車両100%転換","①群マネ　②点検支援技術カタログ　③集約・撤去","①自動物流道路　②ダブル連結トラック　③NeLOSS","①ITパイロット　②3Dデータ共有基盤　③遠隔臨場"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:分散型電源・防災 / 懸念:初期コスト増 / 対応:LCC・PFI・サーキュラー",context:null,answer:"【波及効果】道路が分散型電源の拠点となり、災害時の停電対策など地域防災力の向上にも寄与する\n【懸念事項】新材料（中温化アスファルト等）・新技術導入による初期コスト・維持管理コストの増大\n【対応策】LCC観点での投資効果評価、PFIによる民間資金活用、サーキュラーエコノミー型設計の徹底",keywords:["分散型電源","地域防災力","中温化アスファルト","初期コスト増","LCC","PFI","サーキュラーエコノミー"],important:["サーキュラーエコノミー","分散型電源"],choices:["波及:分散型電源・地域防災力 / 懸念:初期コスト増 / 対応:LCC・PFI・サーキュラーエコノミー","波及:ストック効果 / 懸念:担い手不足 / 対応:i-Construction 2.0","波及:重大事故防止 / 懸念:二重負担 / 対応:BIM/CIM","波及:健康増進 / 懸念:合意形成難航 / 対応:道路協力団体"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:将来世代への責任・環境価値 / 持続性:GXを成長機会・ネイチャーポジティブ",context:null,answer:"【技術者倫理】地球規模の持続可能性が将来世代への責任であることを自覚し、現行のコスト効率だけでなく環境価値を優先した技術提案を行う\n【社会の持続性】脱炭素化をGX（経済成長）の機会と捉え、ネイチャーポジティブとの相乗効果を図る社会資本整備を目指す",keywords:["将来世代への責任","環境価値優先","GXを経済成長の機会","ネイチャーポジティブ"],important:["ネイチャーポジティブ","GXを経済成長の機会"],choices:["倫理:将来世代への責任・環境価値優先 / 持続性:GXを経済成長の機会・ネイチャーポジティブ","倫理:公衆の安全・基準遵守 / 持続性:LCC・予防保全","倫理:客観診断・優先順位明確化 / 持続性:将来世代への負担軽減","倫理:誰一人取り残さない / 持続性:シビックプライド醸成"]}
+  ]},
+  {name:"T5 道路DX（xROAD）",short:"T5 DX",steps:[
+    {stepLabel:"(1)観点",type:"観点＋課題テーマを答えよ",q:"【(1)】3つの観点の名前と、各観点から導かれる課題テーマを答えよ",hint:"",context:null,answer:"①モビリティの観点　→　自動運転の普及・促進\n②生産性の観点　→　i-Construction 2.0の実現\n③利便性の観点　→　行政手続き等のデジタル化",keywords:["モビリティ","自動運転の普及・促進","生産性","i-Construction 2.0の実現","利便性","行政手続き等のデジタル化"],important:["モビリティ","生産性","利便性"],choices:["①モビリティ→自動運転の普及促進　②生産性→i-Construction 2.0の実現　③利便性→行政手続き等のデジタル化","①経済性→トータルコスト縮減　②技術DX→点検効率化　③組織→広域連携","①機能維持→ネットワーク信頼性　②構造安全→耐災性強化　③DX→道路啓開","①エネルギー→充電拠点　②技術環境→GX建機　③交通行動→公共交通転換"]},
+    {stepLabel:"(1)観点①",type:"現状と課題",q:"【観点①：モビリティ】課題テーマ「自動運転の普及・促進」について現状・原因・課題を述べよ",hint:"自動運転進む・道路側支援限定的 → 合流部・交差点 → 路車協調",context:null,answer:"【現状】自動運転車両の開発が進む一方、道路側からの支援が限定的である\n【原因】合流部や交差点等の複雑な環境下での安全確保が困難となっている\n【課題】路車協調システムの実装により、自動運転の社会実装を支える道路インフラを整備すること",keywords:["自動運転車両","道路側支援限定的","合流部","交差点","路車協調システム"],important:["路車協調システム"],choices:["現状:自動運転進むが道路側支援限定的 → 合流部等で安全困難 → 課題:路車協調システム実装","現状:データ活用分断 → 手戻り・重複作業 → 課題:BIM/CIM・オートメーション化","現状:アナログ手続き多い → 物流の滞り → 課題:データオープン化・オンライン化","現状:担い手不足 → 施工困難 → 課題:自動施工・ITパイロット"]},
+    {stepLabel:"(1)観点②",type:"現状と課題",q:"【観点②：生産性】課題テーマ「i-Construction 2.0の実現」について現状・原因・課題を述べよ",hint:"デジタルデータ活用がプロセスごとに分断 → 手戻り → BIM/CIM",context:null,answer:"【現状】建設現場でのデジタルデータの活用がプロセスごとに分断されている\n【原因】測量・設計・施工・管理の各段階で手戻りや重複作業が発生している\n【課題】BIM/CIMを核としたオートメーション化により、建設現場の省人化を抜本的に高めること",keywords:["データ活用分断","測量設計施工管理","手戻り","重複作業","BIM/CIM","省人化"],important:["BIM/CIM","省人化"],choices:["現状:データ活用分断 → 測量・設計・施工・管理で手戻り → 課題:BIM/CIM・省人化","現状:自動運転進むが道路側支援限定 → 合流部安全困難 → 課題:路車協調システム","現状:アナログ手続き多い → 物流の滞り → 課題:オンライン化","現状:老朽化進行 → 落橋リスク → 課題:耐震補強"]},
+    {stepLabel:"(1)観点③",type:"現状と課題",q:"【観点③：利便性】課題テーマ「行政手続き等のデジタル化」について現状・原因・課題を述べよ",hint:"特殊車両通行許可がアナログ → 物流の滞り → オンライン化",context:null,answer:"【現状】特殊車両通行許可や道路占用許可等の手続きがアナログ中心で時間を要している\n【原因】物流の滞りや事務作業の非効率が生じている\n【課題】データのオープン化と手続きのオンライン化により、利用者の利便性と生産性を向上させること",keywords:["特殊車両通行許可","道路占用許可","アナログ手続き","データオープン化","オンライン化"],important:["特殊車両通行許可","オンライン化"],choices:["現状:特殊車両通行許可等がアナログ → 物流の滞り → 課題:データオープン化・オンライン化","現状:データ活用分断 → 手戻り → 課題:BIM/CIM","現状:自動運転で道路側支援不足 → 合流部困難 → 課題:路車協調","現状:担い手不足 → 施工困難 → 課題:自動施工"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】最重要課題を答えよ",hint:"BIM/CIM×オートメーション×省人化",context:"①路車協調・自動運転実装\n②BIM/CIM・省人化\n③オンライン化・利便性向上",answer:"BIM/CIMを核としたオートメーション化により、建設現場の省人化を抜本的に高めること",keywords:["BIM/CIM","オートメーション化","省人化"],important:["BIM/CIM"],choices:["BIM/CIMを核としたオートメーション化で省人化を抜本的に高めること","路車協調システムで自動運転の社会実装を支えること","データオープン化・オンライン化で利便性と生産性を向上させること","xROADのデータで他分野の新たな価値創造を図ること"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】解決策を3つ答えよ",hint:"ITパイロット・3Dデータ共有・遠隔臨場の3つ",context:"最重要課題：BIM/CIM×オートメーション化・省人化",answer:"①自動施工（ITパイロット）：1人のオペレーターが複数建機を管理\n②3Dデータ一貫活用・データ共有基盤：調査から維持管理まで手待ち・書類作業削減\n③遠隔臨場・3次元計測・プレキャスト製品活用：現場作業のオフサイト化・最小化",keywords:["ITパイロット","自動施工","3Dデータ","データ共有基盤","遠隔臨場","プレキャスト","オフサイト化"],important:["ITパイロット","遠隔臨場"],choices:["①ITパイロット（自動施工）　②3Dデータ共有基盤　③遠隔臨場・プレキャスト","①群マネ　②点検支援技術カタログ　③集約・撤去","①自動物流道路　②ダブル連結トラック　③NeLOSS","①ほこみち　②ゾーン30プラス　③道の駅防災拠点化"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:xROADでの価値創造 / 懸念:サイバー攻撃・機能麻痺 / 対応:アナログバックアップ",context:null,answer:"【波及効果】xROADのデータオープン化により観光振興・物流最適化など他分野での新たな価値創造が期待される\n【懸念事項】デジタルへの過度な依存によりシステム障害・サイバー攻撃で道路機能が完全に麻痺するリスク\n【対応策】情報セキュリティ強化・システム冗長化・アナログな管理手段によるバックアップ体制の維持",keywords:["xROAD","データオープン化","観光振興","サイバー攻撃","システム冗長化","アナログバックアップ"],important:["xROAD","アナログバックアップ"],choices:["波及:xROADデータ活用・他分野価値創造 / 懸念:サイバー攻撃・機能麻痺 / 対応:冗長化・アナログバックアップ","波及:ストック効果 / 懸念:担い手不足 / 対応:i-Construction 2.0","波及:重大事故防止 / 懸念:二重負担 / 対応:BIM/CIM","波及:健康増進 / 懸念:合意形成難航 / 対応:道路協力団体"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:プライバシー・技術を過信しない / 持続性:デジタルデバイド防止",context:null,answer:"【技術者倫理】データ取り扱いにおけるプライバシー保護と透明性を確保し、技術を過信せず公衆の安全を最終判断の基準とする\n【社会の持続性】デジタルデバイドが生じないよう、誰もが恩恵を享受できるユニバーサルなシステム設計を心がける",keywords:["プライバシー保護","透明性","技術を過信しない","デジタルデバイド","ユニバーサル設計"],important:["デジタルデバイド","技術を過信しない"],choices:["倫理:プライバシー保護・技術を過信しない / 持続性:デジタルデバイド防止・ユニバーサル設計","倫理:公衆の安全・基準遵守 / 持続性:LCC・予防保全","倫理:将来世代への責任・環境価値 / 持続性:ネイチャーポジティブ","倫理:誰一人取り残さない / 持続性:シビックプライド"]}
+  ]},
+  {name:"T6 道路空間の安全・賑わい創出",short:"T6 安全・賑わい",steps:[
+    {stepLabel:"(1)観点",type:"観点＋課題テーマを答えよ",q:"【(1)】3つの観点の名前と、各観点から導かれる課題テーマを答えよ",hint:"",context:null,answer:"①安全の観点　→　交通安全対策の徹底\n②ユニバーサルの観点　→　多様なニーズに応えるみちづくり\n③賑わいの観点　→　地域活性化の拠点整備",keywords:["安全","交通安全対策の徹底","ユニバーサル","多様なニーズに応えるみちづくり","賑わい","地域活性化の拠点整備"],important:["安全","ユニバーサル","賑わい"],choices:["①安全→交通安全対策の徹底　②ユニバーサル→多様なニーズに応えるみちづくり　③賑わい→地域活性化の拠点整備","①経済性→トータルコスト縮減　②技術DX→点検効率化　③組織→広域連携","①機能維持→ネットワーク信頼性　②構造安全→耐災性強化　③DX→道路啓開","①生産性→省人化　②機能性→スマートIC　③持続性→モーダルシフト"]},
+    {stepLabel:"(1)観点①",type:"現状と課題",q:"【観点①：安全】課題テーマ「交通安全対策の徹底」について現状・原因・課題を述べよ（死者の割合も）",hint:"死者の約半数が歩行中・自転車 → 生活道路の子供・高齢者 → ビッグデータ・面的整備",context:null,answer:"【現状】交通事故死者の約半数が歩行中・自転車乗用中である\n【原因】特に生活道路において子供・高齢者の安全が十分に確保されていない\n【課題】ビッグデータ分析に基づき速度抑制・歩車分離を確保する空間整備を面的に推進すること",keywords:["約半数","歩行中・自転車","生活道路","子供・高齢者","ビッグデータ","速度抑制","歩車分離","面的整備"],important:["約半数","ビッグデータ"],choices:["現状:死者の約半数が歩行中・自転車 → 生活道路の安全不十分 → 課題:ビッグデータ×面的整備","現状:高齢者の外出制約 → 社会参加制約 → 課題:バリアフリー・無電柱化","現状:自動車特化の空間 → 滞在交流機能低下 → 課題:人中心の道路空間再編","現状:担い手不足 → 維持困難 → 課題:道路協力団体・PFI活用"]},
+    {stepLabel:"(1)観点②",type:"現状と課題",q:"【観点②：ユニバーサル】課題テーマ「多様なニーズに応えるみちづくり」について現状・原因・課題を述べよ",hint:"高齢者・車いすへの配慮不足 → 社会参加制約 → バリアフリー・無電柱化",context:null,answer:"【現状】道路空間において高齢者や車いす利用者への配慮が不足している箇所がある\n【原因】外出を控えるなどの社会参加の制約が生じている\n【課題】バリアフリー化・無電柱化・多言語化等を加速させ、誰もが安心して移動できる環境を整えること",keywords:["高齢者","車いす","配慮不足","社会参加制約","バリアフリー","無電柱化","多言語化"],important:["バリアフリー","無電柱化"],choices:["現状:高齢者・車いすへの配慮不足 → 社会参加制約 → 課題:バリアフリー・無電柱化・多言語化","現状:死者の約半数が歩行中 → 安全不十分 → 課題:ビッグデータ×面的整備","現状:自動車特化 → 滞在機能低下 → 課題:人中心の空間再編","現状:維持管理コスト増 → 合意形成難航 → 課題:道路協力団体"]},
+    {stepLabel:"(1)観点③",type:"現状と課題",q:"【観点③：賑わい】課題テーマ「地域活性化の拠点整備」について現状・原因・課題を述べよ",hint:"自動車通行特化 → 滞在・交流機能低下・地域活力喪失 → 人中心の道路空間",context:null,answer:"【現状】道路空間が自動車の通行機能に特化しており、滞在・交流機能が低下している\n【原因】地域の活力が失われ、まちの魅力が減少している\n【課題】「人中心の道路空間」へ再編し、賑わいや地方創生の拠点を創出すること",keywords:["自動車通行機能特化","滞在交流機能低下","地域活力喪失","人中心の道路空間","地方創生"],important:["人中心の道路空間","地方創生"],choices:["現状:自動車特化 → 滞在交流機能低下・地域活力喪失 → 課題:人中心の道路空間再編・地方創生拠点","現状:高齢者への配慮不足 → 社会参加制約 → 課題:バリアフリー・無電柱化","現状:死者の半数が歩行中 → 安全不十分 → 課題:ビッグデータ×面的整備","現状:維持管理コスト増 → 運営困難 → 課題:PFI・エリアマネジメント"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】最重要課題を答えよ",hint:"人中心の道路空間→賑わい・地方創生",context:"①ビッグデータ×面的安全整備\n②バリアフリー・無電柱化\n③人中心の道路空間・地方創生",answer:"「人中心の道路空間」へ再編し、賑わいや地方創生の拠点を創出すること",keywords:["人中心の道路空間","賑わい","地方創生"],important:["人中心の道路空間"],choices:["人中心の道路空間へ再編・賑わい・地方創生拠点創出","ビッグデータ活用で速度抑制・歩車分離の面的整備","バリアフリー・無電柱化で誰もが安心して移動できる環境整備","道路協力団体・PFIで持続可能なエリアマネジメント体制構築"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】解決策を3つ答えよ",hint:"ほこみち・ゾーン30プラス・道の駅の3つ",context:"最重要課題：人中心の道路空間再編・賑わい拠点創出",answer:"①ほこみち（歩行者利便増進道路）：オープンカフェ・ベンチ設置、ウォーカブルなまちづくり、官民連携\n②ゾーン30プラス：速度30km/h規制＋ハンプ・狭さく等の物理デバイスで面的安全化\n③道の駅の防災拠点・子育て拠点化：非常用電源・子育て支援機能付加",keywords:["ほこみち","歩行者利便増進道路","ウォーカブル","ゾーン30プラス","ハンプ","狭さく","道の駅","非常用電源"],important:["ほこみち","ゾーン30プラス"],choices:["①ほこみち（ウォーカブル）　②ゾーン30プラス（ハンプ・狭さく）　③道の駅防災・子育て拠点化","①群マネ　②点検支援技術カタログ　③集約・撤去","①自動物流道路　②ダブル連結トラック　③NeLOSS","①4車線化　②ダブルネットワーク　③ミッシングリンク解消"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:健康増進・売上増 / 懸念:維持コスト・合意形成 / 対応:道路協力団体",context:null,answer:"【波及効果】歩行者中心の空間形成で健康増進・周辺店舗の売上増加など多角的な地域活性化効果\n【懸念事項】清掃・施設維持管理コスト増大と合意形成の難航リスク\n【対応策】道路協力団体制度やPFIを活用し、民間のノウハウと資金を取り入れた持続可能なエリアマネジメント体制を構築",keywords:["健康増進","売上増加","地域活性化","維持管理コスト増","合意形成難航","道路協力団体","PFI","エリアマネジメント"],important:["道路協力団体","エリアマネジメント"],choices:["波及:健康増進・売上増加 / 懸念:維持コスト・合意形成 / 対応:道路協力団体・PFI","波及:ストック効果 / 懸念:担い手不足 / 対応:i-Construction 2.0","波及:重大事故防止 / 懸念:二重負担 / 対応:BIM/CIM","波及:分散型電源 / 懸念:初期コスト増 / 対応:LCC評価・PFI"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:誰一人取り残さない / 持続性:シビックプライド",context:null,answer:"【技術者倫理】利用者の多様な声を誠実に聞き、特定の利便性だけでなく社会的弱者の視点を常に持って「誰一人取り残さない」設計を行う\n【社会の持続性】地域の歴史や文脈を尊重した質の高い空間設計を行い、シビックプライドを醸成することで地域社会の持続可能性を高める",keywords:["社会的弱者視点","誰一人取り残さない","地域の歴史・文脈","シビックプライド"],important:["誰一人取り残さない","シビックプライド"],choices:["倫理:社会的弱者視点・誰一人取り残さない / 持続性:地域の歴史尊重・シビックプライド","倫理:公衆の安全・基準遵守 / 持続性:LCC・予防保全","倫理:プライバシー保護・技術を過信しない / 持続性:デジタルデバイド防止","倫理:将来世代への責任・環境価値 / 持続性:ネイチャーポジティブ"]}
+  ]}
+];
+
+/* ════════════════════════════════════════
+   PANEL 2 DATA: 社会資本整備重点計画（4目標）
+════════════════════════════════════════ */
+const P2_THEMES=[
+  {name:"重点目標Ⅰ 活力のある持続可能な地域社会の形成",short:"Ⅰ 地域社会",colorClass:"sk-flow-name-1",steps:[
+    {stepLabel:"(1)観点",type:"3つの柱を答えよ",q:"【(1)】重点目標Ⅰの3つの柱（目指す姿）と、各柱から導かれる課題を答えよ",hint:"集積・広域連携 / インフラ再構築 / 共生・生活環境",context:null,
+     answer:"①地域経済の核となる集積づくりと広域連携　→　コンパクト＋ネットワーク型の都市構造へ転換\n②地域の将来像を踏まえたインフラの再構築　→　まちづくりと老朽化対策の計画を一体策定\n③包摂的な共生社会に向けた地域づくりと豊かな生活環境　→　バリアフリー・ジェンダー主流化・ほこみち",
+     keywords:["集積づくりと広域連携","コンパクト＋ネットワーク","インフラの再構築","まちづくりと老朽化対策の一体策定","共生社会","バリアフリー","ほこみち"],important:["コンパクト＋ネットワーク","まちづくりと老朽化対策の一体策定"],
+     choices:["①集積・広域連携→コンパクト＋ネットワーク型転換　②インフラ再構築→まちづくりと老朽化対策の一体策定　③共生・生活環境→バリアフリー・ほこみち","①ネットワーク信頼性確保→4車線化　②耐震強化→橋梁補強　③防災DX→ドローン活用","①充電拠点整備→EV普及　②GX建機→排出削減　③公共交通転換→モーダルシフト","①群マネ→広域連携　②カタログ活用→点検効率化　③集約撤去→適正化"]},
+    {stepLabel:"(1)柱①",type:"現状と課題",q:"【柱①：集積・広域連携】コンパクト＋ネットワーク型への転換について現状・原因・課題を述べよ",hint:"人口減少 → 低密度・サービス喪失 → 日常行動圏内でサービス享受",context:null,
+     answer:"【現状】人口減少により地方都市では居住・サービスが低密度に分散している\n【原因】移動手段がない・不便な高齢者がサービスにアクセスできず、地域の活力が喪失している\n【課題】交通とまちづくりが一体となって持続可能な都市構造へ転換し、日常の行動圏内で必要なサービスが享受できる地域を形成すること",
+     keywords:["人口減少","居住分散","サービスアクセス困難","持続可能な都市構造","日常の行動圏内","交通とまちづくりの一体化"],important:["日常の行動圏内","交通とまちづくりの一体化"],
+     choices:["現状:人口減少で低密度分散 → サービスアクセス困難 → 課題:交通×まちづくり一体で都市構造転換","現状:老朽化進行 → 修繕費膨大 → 課題:予防保全移行・LCC低減","現状:EV・水素インフラ不足 → 排出削減遅延 → 課題:充電充填拠点整備","現状:担い手不足 → 復旧困難 → 課題:i-Construction 2.0"]},
+    {stepLabel:"(1)柱②",type:"現状と課題",q:"【柱②：インフラ再構築】まちづくりと老朽化対策の一体策定について現状・原因・課題を述べよ",hint:"八潮市道路陥没事故 → 点検の技術化・重点化 → 長寿命化計画×立地適正化計画",context:null,
+     answer:"【現状】埼玉県八潮市の道路陥没事故に象徴されるようにインフラ老朽化が深刻化している\n【原因】老朽化対策の計画とまちづくりの計画が連携しておらず、将来の人口配置を踏まえた整備・撤廃の判断が行われていない\n【課題】インフラ長寿命化計画と立地適正化計画を一体的に策定し、地域の将来像に即してストックを適正化すること",
+     keywords:["八潮市道路陥没事故","老朽化対策","インフラ長寿命化計画","立地適正化計画","一体的策定","ストック適正化"],important:["インフラ長寿命化計画×立地適正化計画の一体策定","八潮市道路陥没事故"],
+     choices:["現状:八潮市陥没事故等でインフラ老朽化深刻化 → 計画が連携せず将来見据えた判断なし → 課題:長寿命化計画×立地適正化計画の一体策定","現状:ドライバー不足 → 2030年に34%不足 → 課題:省人化・自動化システム","現状:EV・水素インフラ道半ば → 次世代車転換遅延 → 課題:充電充填拠点整備","現状:データ活用分断 → 手戻り多発 → 課題:BIM/CIM・省人化"]},
+    {stepLabel:"(1)柱③",type:"現状と課題",q:"【柱③：共生・生活環境】包摂的な共生社会に向けた地域づくりについて現状・原因・課題を述べよ",hint:"バリアフリー不足・ジェンダー主流化未整備 → 社会参加制約 → ほこみち・ユニバーサルデザイン",context:null,
+     answer:"【現状】バリアフリー化やジェンダー主流化（男女の異なるニーズの反映）が十分に進んでいない\n【原因】高齢者・障害者・子育て世代等が安心して移動・滞在できる空間が不足し、社会参加が制約されている\n【課題】バリアフリー・ユニバーサルデザインを推進し、ほこみち制度等を活用して居心地よく歩きたくなる空間を形成すること",
+     keywords:["バリアフリー","ジェンダー主流化","高齢者・障害者・子育て世代","社会参加制約","ほこみち","ユニバーサルデザイン","居心地よく歩きたくなる"],important:["ジェンダー主流化","ほこみち"],
+     choices:["現状:バリアフリー・ジェンダー主流化が不十分 → 社会参加制約 → 課題:ほこみち・ユニバーサルデザイン推進","現状:ミッシングリンク多い → 代替路なし → 課題:リダンダンシー確保","現状:化石燃料建機一般的 → CO2削減不十分 → 課題:GX建機・低炭素材料","現状:個別管理困難 → メンテ体制崩壊 → 課題:群マネ推進"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】3つの柱のうち最重要課題とその理由を答えよ",hint:"人口減少対策の根本となるのはどれ？",context:"①コンパクト＋ネットワーク型転換\n②長寿命化計画×立地適正化計画の一体策定\n③ほこみち・バリアフリー・ジェンダー主流化",
+     answer:"最重要課題：交通とまちづくりが一体となって持続可能な都市構造へ転換し、日常の行動圏内でサービスが享受できる地域を形成すること\n\n理由：人口減少という構造的課題に対し、コンパクト化とネットワーク整備を同時に実現することが地域存続の根本的解決策となるから",
+     keywords:["コンパクト＋ネットワーク","日常の行動圏内","持続可能な都市構造","地域存続"],important:["コンパクト＋ネットワーク","日常の行動圏内"],
+     choices:["コンパクト＋ネットワーク型転換 — 人口減少に対する地域存続の根本解決策","長寿命化計画×立地適正化計画の一体策定 — 老朽化危機を防ぐ最優先課題","ほこみち・バリアフリー推進 — 多様な利用者の移動権を確保する基本権","ジェンダー主流化 — 多様性社会の実現に最も直結するから"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】最重要課題に対する解決策を3つ答えよ",hint:"立地適正化・自動運転・二地域居住の3つ",context:"最重要課題：コンパクト＋ネットワーク型の都市構造へ転換",
+     answer:"①立地適正化計画に基づく都市機能の誘導・集積：日常の行動圏内にサービスを集積\n②デマンドバス等の地域交通確保とエリア内循環交通の整備（自動運転サービスの実用化も含む）\n③二地域居住・特定居住促進計画の活用：関係人口を増やし地域の活力を維持",
+     keywords:["立地適正化計画","都市機能の誘導・集積","デマンドバス","自動運転","二地域居住","特定居住促進計画"],important:["立地適正化計画","自動運転"],
+     choices:["①立地適正化計画×都市機能集積　②デマンドバス・自動運転　③二地域居住促進","①群マネ推進　②点検支援技術カタログ　③集約撤去","①自動物流道路　②ダブル連結トラック　③NeLOSS","①ほこみち　②ゾーン30プラス　③道の駅防災拠点化"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:稼ぐ力・広域経済圏拡大 / 懸念:合意形成・財源 / 対応:官民連携・PPP",context:null,
+     answer:"【波及効果】地域資源を活用した「稼ぐ力」が向上し、広域ネットワークにより地域の経済圏が拡大する。インバウンド観光など域外から稼ぐ力も強化される\n【懸念事項】コンパクト化に伴う郊外住民の移動制約・合意形成の難航、インフラ集約・撤去の財源不足\n【対応策】官民連携（PPP/PFI）や地域住民参画によるインフラメンテナンス体制を構築し、まちづくりと老朽化対策の計画を連携させて効率的に推進する",
+     keywords:["稼ぐ力","広域経済圏","インバウンド","合意形成難航","財源不足","PPP/PFI","住民参画型インフラメンテナンス"],important:["稼ぐ力","住民参画型インフラメンテナンス"],
+     choices:["波及:稼ぐ力・広域経済圏拡大 / 懸念:合意形成・財源不足 / 対応:PPP/PFI・住民参画型メンテ","波及:ストック効果 / 懸念:担い手不足 / 対応:i-Construction 2.0","波及:CO2削減 / 懸念:初期コスト増 / 対応:LCC評価・サーキュラーエコノミー","波及:xROAD活用 / 懸念:サイバー攻撃 / 対応:冗長化・アナログバックアップ"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:誰一人取り残さない / 持続性:良質なストックの次世代継承",context:null,
+     answer:"【技術者倫理】高齢者・障害者・子育て世代など多様な利用者の声を誠実に反映し、「誰一人取り残さない」インフラ設計を実践する\n【社会の持続性】人口減少に対応して良質なストックを次世代へ継承する観点から、まちづくりと連動した戦略的な老朽化対策を実施する",
+     keywords:["誰一人取り残さない","多様な利用者","良質なストックの次世代継承","まちづくりと連動した老朽化対策"],important:["誰一人取り残さない","良質なストックの次世代継承"],
+     choices:["倫理:誰一人取り残さない・多様な利用者の声を反映 / 持続性:良質なストックの次世代継承","倫理:公衆の安全・基準遵守 / 持続性:LCC・予防保全","倫理:プライバシー保護・技術を過信しない / 持続性:デジタルデバイド防止","倫理:将来世代への責任・環境価値優先 / 持続性:GXを経済成長の機会"]}
+  ]},
+  {name:"重点目標Ⅱ 強靱な国土が支える持続的で力強い経済社会",short:"Ⅱ 強靱・経済",colorClass:"sk-flow-name-2",steps:[
+    {stepLabel:"(1)観点",type:"3つの柱を答えよ",q:"【(1)】重点目標Ⅱの3つの柱（目指す姿）と、各柱から導かれる課題を答えよ",hint:"人流・物流 / 事前防災 / イノベーション社会実装",context:null,
+     answer:"①持続的で力強い経済成長の実現　→　人流・物流インフラの整備・革新的イノベーションの社会実装\n②暮らしと経済の礎となる防災・減災・国土強靱化　→　能登半島地震の教訓を踏まえたハード・ソフト一体の事前防災\n③平時からの防災体制強化・データ整備と新技術利活用　→　TEC-FORCE等の体制拡充・衛星・ドローンの活用",
+     keywords:["人流・物流インフラ","革新的イノベーションの社会実装","事前防災","能登半島地震の教訓","TEC-FORCE","衛星・ドローン","ハード・ソフト一体"],important:["事前防災","革新的イノベーションの社会実装"],
+     choices:["①人流・物流×イノベーション社会実装　②事前防災（能登の教訓）ハード・ソフト一体　③TEC-FORCE拡充・衛星ドローン活用","①コンパクト＋ネットワーク転換　②長寿命化×立地適正化一体策定　③バリアフリー・ほこみち","①充電拠点整備　②GX建機・低炭素材料　③公共交通転換・ダブル連結","①群マネ　②カタログ活用　③集約撤去"]},
+    {stepLabel:"(1)柱①",type:"現状と課題",q:"【柱①：経済成長】人流・物流インフラ整備とイノベーション社会実装について現状・原因・課題を述べよ",hint:"環状道路整備率84%・コンテナターミナル不足 → 経済圏拡大困難 → 自動物流道路・自動運転",context:null,
+     answer:"【現状】三大都市圏の環状道路整備率は84%（R6年度）にとどまり、港湾の大水深コンテナターミナルの整備も途上である\n【原因】物流の速達性・信頼性の不足が生産性向上や国際競争力強化を妨げている\n【課題】生産性向上を支える強靱で効率的な人流・物流インフラを整備し、自動物流道路・自動運転等の革新的イノベーションの社会実装を推進すること",
+     keywords:["環状道路整備率84%","大水深コンテナターミナル","物流速達性・信頼性","国際競争力","自動物流道路","自動運転サービス","空飛ぶクルマ"],important:["自動物流道路","環状道路整備率84%"],
+     choices:["現状:環状道路整備率84%・港湾途上 → 物流速達性不足・国際競争力低下 → 課題:人流物流整備×自動物流道路・自動運転社会実装","現状:老朽化深刻 → LCC膨大・財政圧迫 → 課題:予防保全移行","現状:EV・水素インフラ道半ば → 排出削減遅延 → 課題:充電充填拠点整備","現状:データ活用分断 → 手戻り多発 → 課題:BIM/CIM省人化"]},
+    {stepLabel:"(1)柱②",type:"現状と課題",q:"【柱②：事前防災】能登半島地震の教訓を踏まえた事前防災の強化について現状・原因・課題を述べよ",hint:"激甚化・能登の教訓 → 孤立集落・道路啓開遅延 → ハード・ソフト一体の事前防災",context:null,
+     answer:"【現状】能登半島地震をはじめ大規模災害が激甚化・頻発化している\n【原因】道路・橋梁の耐震不足・ネットワークのリダンダンシー不足により、被災時に孤立集落が発生し道路啓開が遅れた\n【課題】土地利用を含めたハード・ソフト一体となった「事前防災」を加速化・深化すること",
+     keywords:["能登半島地震","激甚化・頻発化","孤立集落","道路啓開遅延","ハード・ソフト一体","事前防災","土地利用を含めた"],important:["能登半島地震","ハード・ソフト一体の事前防災"],
+     choices:["現状:能登半島地震等で激甚化・孤立集落・道路啓開遅延 → 課題:土地利用含むハード・ソフト一体の事前防災","現状:人口減少で低密度分散 → サービス喪失 → 課題:コンパクト＋ネットワーク型転換","現状:EV・水素インフラ道半ば → 排出削減遅延 → 課題:充電充填拠点整備","現状:個別管理困難 → 体制崩壊 → 課題:群マネ推進"]},
+    {stepLabel:"(1)柱③",type:"現状と課題",q:"【柱③：防災体制・新技術】平時からの防災体制強化とデータ・新技術利活用について現状・原因・課題を述べよ",hint:"TEC-FORCE等の対応率16%（R5）→100%（R12） / 衛星・ドローン活用",context:null,
+     answer:"【現状】TEC-FORCEによる被災状況把握等の高度化への対応完了率がR5年度で16%にとどまっている\n【原因】衛星・ドローンやAIを活用した被災状況の迅速な把握・分析体制が十分に整備されていない\n【課題】新技術の利活用等を加速し、平時から防災体制を強化することで災害対策の効率・効果を最大化すること",
+     keywords:["TEC-FORCE","被災状況把握完了率16%→100%","衛星","ドローン","AI","平時からの防災体制","災害対策の効率・効果最大化"],important:["TEC-FORCE","衛星・ドローン×AI"],
+     choices:["現状:TEC-FORCE対応完了率16%・衛星ドローン整備不足 → 課題:新技術活用で防災体制強化・効果最大化","現状:老朽化深刻 → 重大事故リスク → 課題:予防保全移行・LCC低減","現状:データ活用分断 → 手戻り多発 → 課題:BIM/CIM・省人化","現状:自動車依存 → CO2排出原単位高い → 課題:公共交通転換"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】3つの柱のうち最重要課題とその理由を答えよ",hint:"生命・経済に最も直結する課題は？",context:"①人流・物流整備×自動物流道路等の社会実装\n②能登の教訓を踏まえた事前防災（ハード・ソフト一体）\n③TEC-FORCE強化・衛星ドローン・AI活用",
+     answer:"最重要課題：能登半島地震はじめ大規模災害等で得られた教訓を踏まえ、土地利用を含めたハード・ソフト一体となった「事前防災」を強化すること\n\n理由：災害の激甚化・頻発化に対し、発生後の対応では人命・経済被害を最小化できないため、事前の備えが最も根本的な対策となるから",
+     keywords:["事前防災","能登半島地震の教訓","土地利用を含めた","ハード・ソフト一体","激甚化・頻発化"],important:["事前防災","ハード・ソフト一体"],
+     choices:["事前防災（能登の教訓）— 激甚化に対し事前の備えが最も根本的解決策","人流・物流インフラ×自動物流道路 — 経済成長の直接的な基盤となるから","TEC-FORCE強化×衛星ドローン — 初動対応の速さが成否を左右するから","防災拠点・道の駅の機能強化 — 孤立集落対策に直接効果があるから"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】最重要課題に対する解決策を3つ答えよ",hint:"耐震強化・流域治水・TEC-FORCE拡充の3つ",context:"最重要課題：土地利用含むハード・ソフト一体の事前防災強化",
+     answer:"①各インフラの耐震化推進：橋梁（緊急輸送道路の耐震化率82%→88%）・港湾・空港・鉄道・上下水道等\n②ハード・ソフト一体の流域治水推進：土地利用規制も含め、あらゆる関係者が協働\n③TEC-FORCE等の体制・機能拡充と防災拠点の強化：衛星・ドローンによる迅速な被災状況把握",
+     keywords:["耐震化推進","緊急輸送道路耐震化率82%→88%","流域治水","土地利用規制","TEC-FORCE体制拡充","衛星・ドローン"],important:["耐震化推進","流域治水","TEC-FORCE拡充"],
+     choices:["①耐震化推進（緊急輸送道路82%→88%）　②流域治水（土地利用規制含む）　③TEC-FORCE拡充×衛星ドローン","①立地適正化計画×都市機能集積　②デマンドバス・自動運転　③二地域居住","①群マネ　②点検支援技術カタログ　③集約撤去","①ペロブスカイト太陽電池　②走行中給電　③急速充電器設置"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:ストック効果・国際競争力 / 懸念:担い手不足・激甚化加速 / 対応:i-Con2.0・気候変動対応",context:null,
+     answer:"【波及効果】平常時の渋滞緩和・物流効率化・企業立地促進によるストック効果に加え、空飛ぶクルマ等のイノベーション産業の成長力強化にも貢献\n【懸念事項】気候変動による激甚化・頻発化が対策を上回るスピードで進行するリスク。建設業の担い手不足で復旧・復興が困難になる恐れ\n【対応策】i-Construction 2.0を推進し自動施工・ドローン等で省人化対応。気候変動の科学的知見に基づき防災計画を継続的に見直す",
+     keywords:["ストック効果","企業立地促進","空飛ぶクルマ","激甚化加速","担い手不足","i-Construction 2.0","気候変動科学的知見"],important:["ストック効果","i-Construction 2.0"],
+     choices:["波及:ストック効果・空飛ぶクルマ等産業成長 / 懸念:激甚化加速・担い手不足 / 対応:i-Con2.0・気候変動知見に基づく計画見直し","波及:稼ぐ力・広域経済圏 / 懸念:合意形成・財源 / 対応:PPP/PFI・住民参画","波及:分散型電源・地域防災力 / 懸念:初期コスト増 / 対応:LCC・PFI・サーキュラー","波及:xROAD活用 / 懸念:サイバー攻撃 / 対応:冗長化・アナログバックアップ"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:公衆の安全最優先・防災は最大の公益 / 持続性:LCC・リダンダンシー確保",context:null,
+     answer:"【技術者倫理】公衆の安全・健康・福利を最優先に考え、コスト・工期の制約があっても防災基準を遵守し、命を守るインフラ整備を誠実に推進する\n【社会の持続性】ライフサイクルコスト（LCC）を考慮した予防保全型メンテナンスとネットワークのリダンダンシー確保により、次世代に強靱なインフラを継承する",
+     keywords:["公衆の安全","防災基準遵守","命を守るインフラ","LCC","予防保全","リダンダンシー確保","次世代へ継承"],important:["公衆の安全","LCC","リダンダンシー確保"],
+     choices:["倫理:公衆の安全最優先・防災基準遵守 / 持続性:LCC・予防保全・リダンダンシー確保・次世代継承","倫理:プライバシー保護・技術を過信しない / 持続性:デジタルデバイド防止","倫理:将来世代への責任・環境価値優先 / 持続性:GXを経済成長の機会・ネイチャーポジティブ","倫理:誰一人取り残さない・多様な利用者の声を反映 / 持続性:良質なストックの次世代継承"]}
+  ]},
+  {name:"重点目標Ⅲ インフラ分野が先導するグリーン社会の実現",short:"Ⅲ グリーン",colorClass:"sk-flow-name-3",steps:[
+    {stepLabel:"(1)観点",type:"3つの柱を答えよ",q:"【(1)】重点目標Ⅲの3つの柱（目指す姿）と、各柱から導かれる課題を答えよ",hint:"CN / 自然共生 / 資源循環",context:null,
+     answer:"①2050年カーボンニュートラルの実現　→　インフラ空間を活用した再エネ拡大・脱炭素化を支える基盤整備\n②自然共生社会の実現　→　河川空間等におけるグリーンインフラの形成・ネイチャーポジティブ\n③資源循環型の経済社会システムの構築　→　建設リサイクルの高度化・産業副産物等を利用したブルーインフラ整備",
+     keywords:["カーボンニュートラル","インフラ空間を活用した再エネ拡大","グリーンインフラ","ネイチャーポジティブ","建設リサイクル高度化","ブルーインフラ","下水汚泥の肥料利用"],important:["グリーンインフラ×ネイチャーポジティブ","建設リサイクル高度化"],
+     choices:["①CN→インフラ空間活用×再エネ拡大　②自然共生→グリーンインフラ×ネイチャーポジティブ　③資源循環→建設リサイクル高度化・ブルーインフラ","①集積・広域連携→コンパクト転換　②インフラ再構築→長寿命化×立地適正化　③共生→バリアフリー・ほこみち","①人流・物流→イノベーション社会実装　②事前防災→ハード・ソフト一体　③TEC-FORCE→体制拡充","①群マネ　②担い手確保・新４K　③インフラDX"]},
+    {stepLabel:"(1)柱①",type:"現状と課題",q:"【柱①：カーボンニュートラル】インフラ空間を活用した再エネ拡大と脱炭素基盤整備について現状・原因・課題を述べよ",hint:"EV充電・ペロブスカイト太陽電池 / 道路照明LED化44%→100% / ライフサイクル全体での脱炭素",context:null,
+     answer:"【現状】道路照明のLED化率はR5年度で約44%にとどまり、インフラ空間を活用した再生可能エネルギー供給も途上である\n【原因】インフラのライフサイクル全体でのCO2排出削減と、EV等次世代自動車への転換を支える充電インフラが不足している\n【課題】道路・空港・ダム等の多様なインフラ空間を最大限活用した再生可能エネルギーの供給拡大と、建設プロセスから維持管理・運用まで全体での脱炭素化を推進すること",
+     keywords:["道路照明LED化44%→100%","ペロブスカイト太陽電池","EV充電設備","インフラ空間活用","ライフサイクル全体での脱炭素","低炭素アスファルト","GX建機"],important:["ライフサイクル全体での脱炭素","ペロブスカイト太陽電池"],
+     choices:["現状:LED化44%・再エネ途上・EV充電不足 → 課題:インフラ空間活用の再エネ拡大×ライフサイクル全体での脱炭素","現状:老朽化深刻 → LCC膨大 → 課題:予防保全移行","現状:人口減少で低密度分散 → サービス喪失 → 課題:コンパクト＋ネットワーク型転換","現状:TEC-FORCE対応率低い → 防災体制不十分 → 課題:新技術活用×防災強化"]},
+    {stepLabel:"(1)柱②",type:"現状と課題",q:"【柱②：自然共生】グリーンインフラの形成とネイチャーポジティブについて現状・原因・課題を述べよ",hint:"生態系の分断・自然の多様な機能を活用できていない → グリーンインフラ × 流域治水",context:null,
+     answer:"【現状】河川や道路整備において自然の多様な機能（生態系・雨水貯留・景観など）が十分に活用されていない\n【原因】生態系の分断や生物多様性の喪失が進み、生態系サービスの恵みが失われつつある\n【課題】流域治水においてグリーンインフラを活用し、防災効果を高めながら生態系の保全・再生を図ること。ネイチャーポジティブ（自然を回復軌道に乗せること）を実現すること",
+     keywords:["自然の多様な機能","生態系の分断","生物多様性の喪失","グリーンインフラ","流域治水","ネイチャーポジティブ","雨庭","湿地の創出"],important:["グリーンインフラ","ネイチャーポジティブ"],
+     choices:["現状:自然の多様な機能が未活用・生態系分断進行 → 課題:グリーンインフラ×流域治水・ネイチャーポジティブ実現","現状:老朽化深刻・修繕費膨大 → 課題:予防保全移行・LCC低減","現状:担い手不足・働き方改革遅れ → 課題:新4K建設業・処遇改善","現状:データ活用分断 → 課題:BIM/CIM省人化"]},
+    {stepLabel:"(1)柱③",type:"現状と課題",q:"【柱③：資源循環】建設リサイクルの高度化と資源循環型システムの構築について現状・原因・課題を述べよ",hint:"水平リサイクル / 下水汚泥の肥料利用15%→30% / サーキュラーエコノミーポート",context:null,
+     answer:"【現状】建設廃棄物のリサイクルは進んでいるが、同種の建設資材への「水平リサイクル」は途上。下水汚泥肥料利用率はR5年度で15%にとどまる\n【原因】資源循環のネットワークが整備されておらず、廃棄物が有効活用されずに埋め立て処分される割合が高い\n【課題】水平リサイクル推進・下水汚泥資源の再資源化・港湾を核としたサーキュラーエコノミーポートの整備により、資源循環型の経済社会システムを構築すること",
+     keywords:["水平リサイクル","下水汚泥肥料利用率15%→30%","サーキュラーエコノミーポート","建設廃棄物","ブルーインフラ","資源循環型"],important:["水平リサイクル","サーキュラーエコノミーポート"],
+     choices:["現状:水平リサイクル途上・下水汚泥利用15% → 課題:水平リサイクル推進×サーキュラーエコノミーポート整備","現状:人口減少で低密度分散 → 課題:コンパクト＋ネットワーク型転換","現状:特殊車両通行許可がアナログ → 課題:データオープン化・オンライン化","現状:老朽化深刻 → 課題:予防保全移行・LCC低減"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】3つの柱のうち最重要課題とその理由を答えよ",hint:"2050年CN達成に不可欠なのは？",context:"①インフラ空間活用×ライフサイクル全体での脱炭素\n②グリーンインフラ×ネイチャーポジティブ\n③水平リサイクル×サーキュラーエコノミーポート",
+     answer:"最重要課題：道路・空港・ダム等の多様なインフラ空間を最大限活用した再生可能エネルギーの供給拡大と、インフラのライフサイクル全体での脱炭素化を推進すること\n\n理由：2050年カーボンニュートラルは国際的コミットメントであり、運輸部門・建設部門のCO2排出削減はインフラ分野が主導的役割を担う最優先課題であるから",
+     keywords:["インフラ空間を活用した再エネ供給拡大","ライフサイクル全体での脱炭素","2050年カーボンニュートラル","運輸部門・建設部門の排出削減"],important:["インフラ空間を活用した再エネ供給拡大","2050年カーボンニュートラル"],
+     choices:["インフラ空間活用×ライフサイクル脱炭素 — 2050年CNは国際的コミットで運輸・建設部門が主役","グリーンインフラ×ネイチャーポジティブ — 生態系回復が地球規模の課題で最も緊急","水平リサイクル×サーキュラーエコノミーポート — 資源制約への対応が最優先","下水汚泥の肥料利用 — 食料安全保障と循環経済を同時解決できるから"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】最重要課題に対する解決策を3つ答えよ",hint:"ペロブスカイト・LED化・低炭素アスファルトの3つ",context:"最重要課題：インフラ空間活用×ライフサイクル全体での脱炭素",
+     answer:"①ペロブスカイト太陽電池・ハイブリッドダム等を活用した道路・インフラ空間の再エネ供給拠点化（EV充電設備等の設置促進も含む）\n②道路照明の100%LED化・道路関係車両の電動車化・GX建機導入によるライフサイクルCO2削減\n③低炭素アスファルト（中温化アスファルト等）の活用と建設施工の脱炭素化推進",
+     keywords:["ペロブスカイト太陽電池","ハイブリッドダム","EV充電設備","LED100%化","GX建機","低炭素アスファルト","中温化アスファルト"],important:["ペロブスカイト太陽電池","LED100%化","低炭素アスファルト"],
+     choices:["①ペロブスカイト×ハイブリッドダム×EV充電拠点　②LED100%×GX建機×電動車化　③低炭素アスファルト×建設施工脱炭素","①立地適正化計画×都市機能集積　②デマンドバス・自動運転　③二地域居住","①群マネ　②点検支援技術カタログ　③集約撤去","①ITパイロット　②3Dデータ共有　③遠隔臨場"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:分散型電源×防災力・都市緑地CO2吸収 / 懸念:初期コスト・技術未確立 / 対応:LCC×PFI×サーキュラー",context:null,
+     answer:"【波及効果】道路が分散型電源の拠点となり地域防災力が向上。都市緑化等によるCO2吸収量がR12年度に620万トンCO2に達する見込み\n【懸念事項】ペロブスカイト太陽電池等の新材料・新技術は実用化が途上であり、初期コスト・耐久性のリスクがある\n【対応策】LCC観点での投資効果評価、PFIによる民間資金活用、サーキュラーエコノミー型設計で初期コストを抑制しながら段階的に導入",
+     keywords:["分散型電源","地域防災力","都市緑化CO2吸収620万トン","ペロブスカイト実用化途上","初期コストリスク","LCC","PFI","サーキュラーエコノミー"],important:["分散型電源×防災力","サーキュラーエコノミー"],
+     choices:["波及:分散型電源×防災力・緑化CO2吸収620万t / 懸念:新技術実用化途上・初期コスト / 対応:LCC×PFI×サーキュラー段階導入","波及:ストック効果・国際競争力 / 懸念:激甚化加速・担い手不足 / 対応:i-Con2.0×気候変動知見","波及:稼ぐ力・広域経済圏 / 懸念:合意形成・財源 / 対応:PPP/PFI×住民参画","波及:xROAD活用 / 懸念:サイバー攻撃 / 対応:冗長化・アナログバックアップ"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:将来世代への責任・環境価値優先 / 持続性:GXを成長の機会・ネイチャーポジティブ",context:null,
+     answer:"【技術者倫理】地球規模の持続可能性が将来世代への責任であることを自覚し、現行のコスト効率だけでなく環境価値を優先した技術提案を行う\n【社会の持続性】脱炭素化をGX（経済成長）の機会と捉え、ネイチャーポジティブとの相乗効果を図る社会資本整備を目指す",
+     keywords:["将来世代への責任","環境価値優先","GXを経済成長の機会","ネイチャーポジティブ"],important:["ネイチャーポジティブ","GXを経済成長の機会"],
+     choices:["倫理:将来世代への責任・環境価値優先 / 持続性:GXを経済成長の機会・ネイチャーポジティブ","倫理:公衆の安全最優先・防災基準遵守 / 持続性:LCC・予防保全・リダンダンシー確保","倫理:誰一人取り残さない・多様な利用者の声 / 持続性:良質なストックの次世代継承","倫理:プライバシー保護・技術を過信しない / 持続性:デジタルデバイド防止"]}
+  ]},
+  {name:"重点目標Ⅳ 戦略的・計画的な社会資本整備を支える基盤の強化",short:"Ⅳ 基盤強化",colorClass:"sk-flow-name-4",steps:[
+    {stepLabel:"(1)観点",type:"3つの柱を答えよ",q:"【(1)】重点目標Ⅳの3つの柱（目指す姿）と、各柱から導かれる課題を答えよ",hint:"地方公共団体の管理機能 / 担い手確保・育成・DX生産性 / 新技術・DX",context:null,
+     answer:"①地域のインフラを支える地方公共団体の管理機能の維持　→　群マネ（地域インフラ群再生戦略マネジメント）の推進・官民等の連携・協働体制の構築\n②建設業等の担い手の確保・育成、DXによる生産性向上　→　新４K建設業への転換（処遇改善・働き方改革）・i-Construction 2.0\n③新技術・DXによるインフラの価値向上　→　データ連携・AIを活用したインフラDX（xROAD・PLATEAU・サイバーポート等）",
+     keywords:["群マネ","地域インフラ群再生戦略マネジメント","新4K建設業","処遇改善・働き方改革","i-Construction 2.0","xROAD","PLATEAU","サイバーポート"],important:["群マネ","新4K建設業","xROAD"],
+     choices:["①群マネ推進×官民連携　②新4K建設業×i-Con2.0　③xROAD・PLATEAU・サイバーポート等インフラDX","①コンパクト＋ネットワーク転換　②インフラ再構築×一体策定　③バリアフリー・ほこみち","①人流・物流×自動物流道路　②事前防災×ハード・ソフト一体　③TEC-FORCE×衛星ドローン","①CN×ライフサイクル脱炭素　②グリーンインフラ×ネイチャーポジティブ　③水平リサイクル"]},
+    {stepLabel:"(1)柱①",type:"現状と課題",q:"【柱①：地方公共団体の管理機能】群マネ（地域インフラ群再生戦略マネジメント）について現状・原因・課題を述べよ",hint:"市区町村の技術職員・予算不足 → 個別管理の限界 → 群マネ×官民連携",context:null,
+     answer:"【現状】効率的・効果的なインフラメンテナンスに取り組んでいる市区町村は全体の62%（R7年度）にとどまる\n【原因】市区町村では技術職員・予算が不足しており、単独でのインフラ個別管理に限界がある\n【課題】複数自治体のインフラや複数分野のインフラを「群」として捉え、官民連携手法も活用した「群マネ」（地域インフラ群再生戦略マネジメント）を推進し、メンテナンス取組率を100%（R12年度）に引き上げること",
+     keywords:["メンテ取組率62%→100%","技術職員不足","予算不足","個別管理の限界","群マネ","地域インフラ群再生戦略マネジメント","官民連携"],important:["群マネ","メンテ取組率62%→100%"],
+     choices:["現状:メンテ取組市区町村62%・技術職員×予算不足 → 課題:群マネ推進×官民連携でR12年度100%へ","現状:EV・水素インフラ道半ば → 排出削減遅延 → 課題:充電充填拠点整備","現状:人口減少で低密度分散 → サービス喪失 → 課題:コンパクト＋ネットワーク型転換","現状:激甚化・能登の教訓 → 事前防災不十分 → 課題:ハード・ソフト一体の事前防災"]},
+    {stepLabel:"(1)柱②",type:"現状と課題",q:"【柱②：担い手確保・育成・生産性向上】新4K建設業とi-Construction 2.0について現状・原因・課題を述べよ",hint:"技能×厳しい環境なのに賃金が見合わない → 建設キャリアアップ・第三次担い手3法 → 新4K建設業",context:null,
+     answer:"【現状】建設業では必要な技能や厳しい労働環境に見合った賃金が支払われていない。建設キャリアアップシステム活用工事の導入率はR5年度で6.8%にとどまる\n【原因】処遇の低さが担い手不足を招き、i-Construction推進に必要な人材の確保・育成が難航している\n【課題】「給与が良く・休暇が取れ・希望が持てる」そして「かっこいい」新4K建設業へ転換し、建設施工の自動化・BIM/CIMの利活用等で生産性・安全性を向上すること",
+     keywords:["建設キャリアアップシステム導入率6.8%→100%","処遇改善","第三次担い手3法","新4K建設業","給与が良く・休暇が取れ・希望が持てる・かっこいい","i-Construction 2.0","BIM/CIM"],important:["新4K建設業","BIM/CIM","建設キャリアアップシステム"],
+     choices:["現状:技能×厳しい環境なのに低賃金・キャリアアップ導入率6.8% → 課題:新4K建設業×i-Con2.0×BIM/CIM","現状:人口減少で低密度分散 → サービス喪失 → 課題:コンパクト＋ネットワーク型転換","現状:水平リサイクル途上・下水汚泥利用15% → 課題:サーキュラーエコノミーポート整備","現状:LED化44% → 課題:ライフサイクル全体での脱炭素"]},
+    {stepLabel:"(1)柱③",type:"現状と課題",q:"【柱③：新技術・DX】インフラDX（xROAD・PLATEAU・サイバーポート等）について現状・原因・課題を述べよ",hint:"国土交通データプラットフォーム連携データ数299万→470万 / xROAD・PLATEAU・サイバーポートの意義",context:null,
+     answer:"【現状】国土交通データプラットフォームと連携するデータ数はR6年度で299万データにとどまり、インフラデータの連携・活用が不十分である\n【原因】道路（xROAD）・建築都市（PLATEAU）・港湾（サイバーポート）等のデータが分断されており、オープンデータによるイノベーション創出が進んでいない\n【課題】データ連携やAI等を活用したインフラDXを推進し、賢く（Smart）安全で（Safe）持続可能な（Sustainable）インフラの管理運用を実現すること",
+     keywords:["データプラットフォーム連携299万→470万","xROAD","PLATEAU","サイバーポート","データ連携","AI","3S（賢く×安全×持続可能）","イノベーション創出"],important:["xROAD","PLATEAU","3S管理運用"],
+     choices:["現状:データプラットフォーム連携299万データ・分断状態 → 課題:xROAD×PLATEAU×サイバーポートのDX推進×3S管理","現状:人口減少×サービス分散 → 課題:コンパクト＋ネットワーク転換","現状:激甚化・能登教訓 → 課題:事前防災・ハード・ソフト一体","現状:EV・水素インフラ道半ば → 課題:充電充填拠点整備"]},
+    {stepLabel:"(2)最重要課題",type:"最重要課題",q:"【(2)】3つの柱のうち最重要課題とその理由を答えよ",hint:"インフラ整備の全ての基盤となるのは？",context:"①群マネ推進×官民連携（メンテ取組率62%→100%）\n②新4K建設業×i-Construction 2.0\n③xROAD×PLATEAU×サイバーポートのインフラDX",
+     answer:"最重要課題：「給与が良く・休暇が取れ・希望が持てる」そして「かっこいい」新4K建設業へ転換し、BIM/CIMを核とした建設施工の自動化・省人化でi-Construction 2.0を実現すること\n\n理由：担い手の確保・育成なしにはインフラ整備・維持管理・防災復旧のどれも実現できず、重点目標Ⅰ〜Ⅲ全ての基盤となるから",
+     keywords:["新4K建設業","給与が良く・休暇が取れ・希望が持てる・かっこいい","BIM/CIM","i-Construction 2.0","担い手確保が全ての基盤"],important:["新4K建設業","担い手確保が全ての基盤"],
+     choices:["新4K建設業×i-Con2.0 — 担い手確保なしには重点目標Ⅰ〜Ⅲ全ての実現が不可能","群マネ推進×官民連携 — 地方自治体の管理機能維持が最優先課題","xROAD×PLATEAUのインフラDX — データ連携がイノベーション創出の基盤","群マネ×サイバーポートの連携 — 海上物流の効率化が最も経済波及効果が大きい"]},
+    {stepLabel:"(2)解決策",type:"解決策①②③",q:"【(2)】最重要課題に対する解決策を3つ答えよ",hint:"キャリアアップ・BIM/CIM・遠隔臨場の3つ",context:"最重要課題：新4K建設業×i-Construction 2.0の実現",
+     answer:"①建設キャリアアップシステムの活用工事への全面導入・労務費に関する基準の策定勧告（中央建設業審議会）による賃金水準の底上げ\n②BIM/CIMの利活用・施工の自動化（ITパイロット：1人が複数建機を遠隔管理）・3Dデータ一貫活用\n③遠隔臨場・プレキャスト製品活用・3次元計測による現場作業のオフサイト化・省人化",
+     keywords:["建設キャリアアップシステム全面導入","労務費に関する基準","中央建設業審議会","BIM/CIM","ITパイロット","3Dデータ一貫活用","遠隔臨場","プレキャスト"],important:["BIM/CIM×ITパイロット","建設キャリアアップシステム全面導入"],
+     choices:["①建設キャリアアップ全面導入×労務費基準策定　②BIM/CIM×ITパイロット×3Dデータ　③遠隔臨場×プレキャスト×オフサイト化","①立地適正化計画×都市機能集積　②デマンドバス×自動運転　③二地域居住","①ペロブスカイト×ハイブリッドダム　②LED100%化×GX建機　③低炭素アスファルト","①4車線化　②ダブルネットワーク　③ミッシングリンク解消"]},
+    {stepLabel:"(3)波及・懸念",type:"波及効果と懸念・対応",q:"【(3)】波及効果、懸念事項、対応策を答えよ",hint:"波及:インフラ産業の成長力×スタートアップ / 懸念:デジタルデバイド・情報格差 / 対応:アナログバックアップ×ユニバーサル設計",context:null,
+     answer:"【波及効果】xROADのデータオープン化により観光振興・物流最適化など他分野での新たな価値創造が期待される。スタートアップ支援等によるインフラ関連新産業の創出にも貢献\n【懸念事項】デジタル化が進む一方で、高齢者・小規模自治体等のデジタルデバイド（情報格差）が生じるリスク。サイバーセキュリティリスクも増大\n【対応策】ユニバーサルなシステム設計・情報セキュリティ強化・アナログな管理手段のバックアップ体制維持",
+     keywords:["xROAD×他分野価値創造","スタートアップ×新産業創出","デジタルデバイド","小規模自治体","サイバーセキュリティ","ユニバーサルなシステム設計","アナログバックアップ"],important:["スタートアップ×新産業創出","デジタルデバイド"],
+     choices:["波及:xROAD×スタートアップで新産業創出 / 懸念:デジタルデバイド×サイバーリスク / 対応:ユニバーサル設計×アナログバックアップ","波及:ストック効果・国際競争力 / 懸念:激甚化加速・担い手不足 / 対応:i-Con2.0×気候変動知見","波及:稼ぐ力・広域経済圏 / 懸念:合意形成・財源不足 / 対応:PPP/PFI×住民参画","波及:分散型電源×防災力 / 懸念:初期コスト / 対応:LCC×PFI×サーキュラー"]},
+    {stepLabel:"(4)倫理・持続性",type:"技術者倫理と社会の持続性",q:"【(4)】技術者倫理と社会の持続性の観点から必要な要件を答えよ",hint:"倫理:プライバシー保護×技術を過信しない / 持続性:デジタルデバイド防止×インフラ産業の次世代育成",context:null,
+     answer:"【技術者倫理】データ取り扱いにおけるプライバシー保護と透明性を確保し、技術を過信せず公衆の安全を最終判断の基準とする。また新4K建設業の実現に向けて技術者としての社会的責任を果たす\n【社会の持続性】デジタルデバイドが生じないよう誰もが恩恵を享受できるユニバーサルなシステム設計を心がけ、担い手の次世代育成によりインフラ産業の持続可能性を確保する",
+     keywords:["プライバシー保護","透明性","技術を過信しない","公衆の安全","デジタルデバイド防止","ユニバーサル設計","担い手の次世代育成"],important:["技術を過信しない","デジタルデバイド防止","担い手の次世代育成"],
+     choices:["倫理:プライバシー保護×技術を過信しない×新4K実現の社会責任 / 持続性:デジタルデバイド防止×担い手次世代育成","倫理:公衆の安全最優先・防災基準遵守 / 持続性:LCC・予防保全・リダンダンシー確保","倫理:将来世代への責任・環境価値優先 / 持続性:GXを経済成長の機会・ネイチャーポジティブ","倫理:誰一人取り残さない・多様な利用者の声 / 持続性:良質なストックの次世代継承"]}
+  ]}
+];
+
+/* ════════════════════════════════════════
+   PANEL 1 LOGIC
+════════════════════════════════════════ */
+let p1_mode='recall',p1_selectedThemes=['all'],p1_flatQ=[],p1_current=0,p1_score=0,p1_answered=false;
+let p1_themeScores={};
+let p1_weakSet=new Set(JSON.parse(localStorage.getItem('p1_weakSet')||'[]'));
+
+function p1_selectMode(m){p1_mode=m;document.getElementById('p1_modeRecall').classList.toggle('active',m==='recall');document.getElementById('p1_modeChoice').classList.toggle('active',m==='choice')}
+
+function p1_toggleTheme(btn){
+  const val=btn.dataset.theme;
+  const allBtn=document.querySelector('#p1_themeGrid [data-theme="all"]');
+  const weakBtn=document.querySelector('#p1_themeGrid [data-theme="weak"]');
+  if(val==='all'){p1_selectedThemes=['all'];document.querySelectorAll('#p1_themeGrid .theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme==='all'))}
+  else if(val==='weak'){p1_selectedThemes=['weak'];document.querySelectorAll('#p1_themeGrid .theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme==='weak'))}
+  else{
+    p1_selectedThemes=p1_selectedThemes.filter(t=>t!=='all'&&t!=='weak');
+    allBtn.classList.remove('active');weakBtn.classList.remove('active');
+    if(p1_selectedThemes.includes(val)){p1_selectedThemes=p1_selectedThemes.filter(t=>t!==val);btn.classList.remove('active')}
+    else{p1_selectedThemes.push(val);btn.classList.add('active')}
+    if(p1_selectedThemes.length===0){p1_selectedThemes=['all'];allBtn.classList.add('active')}
+  }
+}
+
+function p1_buildQ(){
+  let pool=[];
+  if(p1_selectedThemes.includes('weak')){
+    P1_THEMES.forEach((t,ti)=>t.steps.forEach((s,si)=>{const key=`${ti}-${si}`;if(p1_weakSet.has(key))pool.push({themeIdx:ti,stepIdx:si,step:s,key})}));
+    return pool;
+  }
+  const useAll=p1_selectedThemes.includes('all');
+  P1_THEMES.forEach((t,ti)=>{
+    if(!useAll&&!p1_selectedThemes.includes(String(ti)))return;
+    t.steps.forEach((s,si)=>pool.push({themeIdx:ti,stepIdx:si,step:s,key:`${ti}-${si}`}));
+  });
+  return pool;
+}
+
+function p1_startQuiz(){
+  p1_flatQ=p1_buildQ();
+  if(p1_flatQ.length===0){alert('出題する問題がありません。');return}
+  p1_current=0;p1_score=0;p1_answered=false;
+  P1_THEMES.forEach((_,i)=>{p1_themeScores[i]={correct:0,total:0}});
+  document.getElementById('p1_homeScreen').style.display='none';
+  document.getElementById('p1_quizScreen').classList.add('active');
+  document.getElementById('p1_resultScreen').classList.remove('active');
+  p1_showQ();
+}
+
+function p1_showQ(){
+  const {themeIdx,stepIdx,step}=p1_flatQ[p1_current];
+  p1_answered=false;
+  const theme=P1_THEMES[themeIdx];
+  document.getElementById('p1_flowThemeName').textContent=theme.name;
+  const fs=document.getElementById('p1_flowSteps');fs.innerHTML='';
+  theme.steps.forEach((s,si)=>{
+    const sp=document.createElement('span');sp.className='flow-step';sp.textContent=s.stepLabel;
+    if(si<stepIdx)sp.classList.add('done');else if(si===stepIdx)sp.classList.add('active');
+    fs.appendChild(sp);
+  });
+  document.getElementById('p1_qStep').textContent=step.stepLabel;
+  document.getElementById('p1_qType').textContent=step.type;
+  document.getElementById('p1_questionText').textContent=step.q;
+  const ctx=document.getElementById('p1_contextBox');
+  if(step.context){ctx.classList.add('show');document.getElementById('p1_contextText').textContent=step.context}else ctx.classList.remove('show');
+  document.getElementById('p1_answerReveal').classList.remove('show');
+  document.getElementById('p1_selfEval').classList.remove('show');
+  document.getElementById('p1_nextBtn').disabled=true;
+  const total=p1_flatQ.length;
+  document.getElementById('p1_progressBar').style.width=(p1_current/total*100)+'%';
+  document.getElementById('p1_statQ').textContent=`${p1_current+1}/${total}`;
+  document.getElementById('p1_statC').textContent=p1_score;
+  document.getElementById('p1_statR').textContent=p1_current>0?Math.round(p1_score/p1_current*100)+'%':'-';
+  if(p1_mode==='recall'){
+    document.getElementById('p1_answerInput').style.display='block';
+    document.getElementById('p1_answerInput').value='';
+    document.getElementById('p1_choicesWrap').style.display='none';
+    document.getElementById('p1_revealBtn').style.display='block';
+  }else{
+    document.getElementById('p1_answerInput').style.display='none';
+    document.getElementById('p1_revealBtn').style.display='none';
+    document.getElementById('p1_choicesWrap').style.display='flex';
+    p1_renderChoices(step);
+  }
+}
+
+function p1_renderChoices(step){
+  const wrap=document.getElementById('p1_choicesWrap');wrap.innerHTML='';
+  const opts=[...step.choices];
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');btn.className='choice-btn';btn.textContent=opt;
+    btn.onclick=()=>{
+      if(p1_answered)return;p1_answered=true;
+      const ok=opt===step.choices[0];
+      document.querySelectorAll('#p1_choicesWrap .choice-btn').forEach(b=>{b.disabled=true;if(b.textContent===step.choices[0])b.classList.add('correct');else if(b===btn&&!ok)b.classList.add('wrong')});
+      p1_revealContent(step);p1_updateScore(ok);
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function p1_revealAnswer(){const{step}=p1_flatQ[p1_current];p1_revealContent(step);document.getElementById('p1_selfEval').classList.add('show');document.getElementById('p1_revealBtn').style.display='none'}
+
+function p1_revealContent(step){
+  document.getElementById('p1_answerReveal').classList.add('show');
+  document.getElementById('p1_answerText').textContent=step.answer;
+  const kl=document.getElementById('p1_keywordList');kl.innerHTML='';
+  step.keywords.forEach(kw=>{const sp=document.createElement('span');sp.className='keyword'+(step.important&&step.important.includes(kw)?' important':'');sp.textContent=kw;kl.appendChild(sp)});
+}
+
+function p1_evalAnswer(ok){p1_updateScore(ok);document.getElementById('p1_selfEval').classList.remove('show')}
+
+function p1_updateScore(ok){
+  const{themeIdx,key}=p1_flatQ[p1_current];
+  if(ok){p1_score++;p1_weakSet.delete(key)}else p1_weakSet.add(key);
+  localStorage.setItem('p1_weakSet',JSON.stringify([...p1_weakSet]));
+  p1_themeScores[themeIdx].total++;if(ok)p1_themeScores[themeIdx].correct++;
+  document.getElementById('p1_nextBtn').disabled=false;
+  document.getElementById('p1_statC').textContent=p1_score;
+  document.getElementById('p1_statR').textContent=Math.round(p1_score/(p1_current+1)*100)+'%';
+}
+
+function p1_nextQuestion(){p1_current++;if(p1_current>=p1_flatQ.length)p1_showResult();else p1_showQ()}
+
+function p1_showResult(){
+  document.getElementById('p1_quizScreen').classList.remove('active');
+  const r=document.getElementById('p1_resultScreen');r.classList.add('active');
+  const pct=Math.round(p1_score/p1_flatQ.length*100);
+  document.getElementById('p1_resultScore').textContent=pct+'%';
+  document.getElementById('p1_resultLabel').textContent=`${p1_score}/${p1_flatQ.length}問正解　${pct>=80?'🎉 完璧！':pct>=60?'📈 もう少し！':'💪 復習しよう！'}`;
+  const bd=document.getElementById('p1_resultBreakdown');bd.innerHTML='';
+  P1_THEMES.forEach((theme,i)=>{
+    const s=p1_themeScores[i];if(s.total===0)return;
+    const p=Math.round(s.correct/s.total*100);
+    const div=document.createElement('div');div.className='breakdown-item';
+    const cls=p>=80?'good':p>=60?'mid':'bad';
+    div.innerHTML=`<div class="breakdown-theme">${theme.short}</div><div class="breakdown-score ${cls}">${s.correct}/${s.total}</div>`;
+    bd.appendChild(div);
+  });
+}
+
+function p1_confirmGoHome(){if(p1_current===0||confirm('途中で終了します。進捗はリセットされます。よろしいですか？'))p1_goHome()}
+function p1_goHome(){
+  document.getElementById('p1_quizScreen').classList.remove('active');
+  document.getElementById('p1_resultScreen').classList.remove('active');
+  document.getElementById('p1_answerReveal').classList.remove('show');
+  document.getElementById('p1_selfEval').classList.remove('show');
+  document.getElementById('p1_contextBox').classList.remove('show');
+  document.getElementById('p1_revealBtn').style.display='block';
+  document.getElementById('p1_nextBtn').disabled=true;
+  document.getElementById('p1_answerInput').value='';
+  document.getElementById('p1_choicesWrap').innerHTML='';
+  document.getElementById('p1_progressBar').style.width='0%';
+  ['p1_statQ','p1_statC','p1_statR'].forEach(id=>document.getElementById(id).textContent='-');
+  document.getElementById('p1_homeScreen').style.display='block';
+}
+
+/* ════════════════════════════════════════
+   PANEL 2 LOGIC
+════════════════════════════════════════ */
+let p2_mode='recall',p2_selectedThemes=['all'],p2_flatQ=[],p2_current=0,p2_score=0,p2_answered=false;
+let p2_themeScores={};
+let p2_weakSet=new Set(JSON.parse(localStorage.getItem('p2_weakSet')||'[]'));
+
+function p2_selectMode(m){p2_mode=m;document.getElementById('p2_modeRecall').classList.toggle('active',m==='recall');document.getElementById('p2_modeChoice').classList.toggle('active',m==='choice')}
+
+function p2_toggleTheme(btn){
+  const val=btn.dataset.theme;
+  const allBtn=document.querySelector('#p2_themeGrid [data-theme="all"]');
+  const weakBtn=document.querySelector('#p2_themeGrid [data-theme="weak"]');
+  if(val==='all'){p2_selectedThemes=['all'];document.querySelectorAll('#p2_themeGrid .theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme==='all'))}
+  else if(val==='weak'){p2_selectedThemes=['weak'];document.querySelectorAll('#p2_themeGrid .theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme==='weak'))}
+  else{
+    p2_selectedThemes=p2_selectedThemes.filter(t=>t!=='all'&&t!=='weak');
+    allBtn.classList.remove('active');weakBtn.classList.remove('active');
+    if(p2_selectedThemes.includes(val)){p2_selectedThemes=p2_selectedThemes.filter(t=>t!==val);btn.classList.remove('active')}
+    else{p2_selectedThemes.push(val);btn.classList.add('active')}
+    if(p2_selectedThemes.length===0){p2_selectedThemes=['all'];allBtn.classList.add('active')}
+  }
+}
+
+function p2_buildQ(){
+  let pool=[];
+  if(p2_selectedThemes.includes('weak')){
+    P2_THEMES.forEach((t,ti)=>t.steps.forEach((s,si)=>{const key=`${ti}-${si}`;if(p2_weakSet.has(key))pool.push({themeIdx:ti,stepIdx:si,step:s,key})}));
+    return pool;
+  }
+  const useAll=p2_selectedThemes.includes('all');
+  P2_THEMES.forEach((t,ti)=>{
+    if(!useAll&&!p2_selectedThemes.includes(String(ti)))return;
+    t.steps.forEach((s,si)=>pool.push({themeIdx:ti,stepIdx:si,step:s,key:`${ti}-${si}`}));
+  });
+  return pool;
+}
+
+function p2_startQuiz(){
+  p2_flatQ=p2_buildQ();
+  if(p2_flatQ.length===0){alert('出題する問題がありません。');return}
+  p2_current=0;p2_score=0;p2_answered=false;
+  P2_THEMES.forEach((_,i)=>{p2_themeScores[i]={correct:0,total:0}});
+  document.getElementById('p2_homeScreen').style.display='none';
+  document.getElementById('p2_quizScreen').classList.add('active');
+  document.getElementById('p2_resultScreen').classList.remove('active');
+  p2_showQ();
+}
+
+function p2_showQ(){
+  const {themeIdx,stepIdx,step}=p2_flatQ[p2_current];
+  p2_answered=false;
+  const theme=P2_THEMES[themeIdx];
+  const fn=document.getElementById('p2_flowThemeName');
+  fn.textContent=theme.name;
+  fn.className='flow-theme-name '+(theme.colorClass||'');
+  const fs=document.getElementById('p2_flowSteps');fs.innerHTML='';
+  theme.steps.forEach((s,si)=>{
+    const sp=document.createElement('span');sp.className='flow-step';sp.textContent=s.stepLabel;
+    if(si<stepIdx)sp.classList.add('done');else if(si===stepIdx)sp.classList.add('active');
+    fs.appendChild(sp);
+  });
+  document.getElementById('p2_qStep').textContent=step.stepLabel;
+  document.getElementById('p2_qType').textContent=step.type;
+  document.getElementById('p2_questionText').textContent=step.q;
+  const ctx=document.getElementById('p2_contextBox');
+  if(step.context){ctx.classList.add('show');document.getElementById('p2_contextText').textContent=step.context}else ctx.classList.remove('show');
+  document.getElementById('p2_answerReveal').classList.remove('show');
+  document.getElementById('p2_selfEval').classList.remove('show');
+  document.getElementById('p2_nextBtn').disabled=true;
+  const total=p2_flatQ.length;
+  document.getElementById('p2_progressBar').style.width=(p2_current/total*100)+'%';
+  document.getElementById('p2_statQ').textContent=`${p2_current+1}/${total}`;
+  document.getElementById('p2_statC').textContent=p2_score;
+  document.getElementById('p2_statR').textContent=p2_current>0?Math.round(p2_score/p2_current*100)+'%':'-';
+  if(p2_mode==='recall'){
+    document.getElementById('p2_answerInput').style.display='block';
+    document.getElementById('p2_answerInput').value='';
+    document.getElementById('p2_choicesWrap').style.display='none';
+    document.getElementById('p2_revealBtn').style.display='block';
+  }else{
+    document.getElementById('p2_answerInput').style.display='none';
+    document.getElementById('p2_revealBtn').style.display='none';
+    document.getElementById('p2_choicesWrap').style.display='flex';
+    p2_renderChoices(step);
+  }
+}
+
+function p2_renderChoices(step){
+  const wrap=document.getElementById('p2_choicesWrap');wrap.innerHTML='';
+  const opts=[...step.choices];
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');btn.className='choice-btn';btn.textContent=opt;
+    btn.onclick=()=>{
+      if(p2_answered)return;p2_answered=true;
+      const ok=opt===step.choices[0];
+      document.querySelectorAll('#p2_choicesWrap .choice-btn').forEach(b=>{b.disabled=true;if(b.textContent===step.choices[0])b.classList.add('correct');else if(b===btn&&!ok)b.classList.add('wrong')});
+      p2_revealContent(step);p2_updateScore(ok);
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function p2_revealAnswer(){const{step}=p2_flatQ[p2_current];p2_revealContent(step);document.getElementById('p2_selfEval').classList.add('show');document.getElementById('p2_revealBtn').style.display='none'}
+
+function p2_revealContent(step){
+  document.getElementById('p2_answerReveal').classList.add('show');
+  document.getElementById('p2_answerText').textContent=step.answer;
+  const kl=document.getElementById('p2_keywordList');kl.innerHTML='';
+  step.keywords.forEach(kw=>{const sp=document.createElement('span');sp.className='keyword'+(step.important&&step.important.includes(kw)?' important':'');sp.textContent=kw;kl.appendChild(sp)});
+}
+
+function p2_evalAnswer(ok){p2_updateScore(ok);document.getElementById('p2_selfEval').classList.remove('show')}
+
+function p2_updateScore(ok){
+  const{themeIdx,key}=p2_flatQ[p2_current];
+  if(ok){p2_score++;p2_weakSet.delete(key)}else p2_weakSet.add(key);
+  localStorage.setItem('p2_weakSet',JSON.stringify([...p2_weakSet]));
+  p2_themeScores[themeIdx].total++;if(ok)p2_themeScores[themeIdx].correct++;
+  document.getElementById('p2_nextBtn').disabled=false;
+  document.getElementById('p2_statC').textContent=p2_score;
+  document.getElementById('p2_statR').textContent=Math.round(p2_score/(p2_current+1)*100)+'%';
+}
+
+function p2_nextQuestion(){p2_current++;if(p2_current>=p2_flatQ.length)p2_showResult();else p2_showQ()}
+
+function p2_showResult(){
+  document.getElementById('p2_quizScreen').classList.remove('active');
+  const r=document.getElementById('p2_resultScreen');r.classList.add('active');
+  const pct=Math.round(p2_score/p2_flatQ.length*100);
+  document.getElementById('p2_resultScore').textContent=pct+'%';
+  document.getElementById('p2_resultLabel').textContent=`${p2_score}/${p2_flatQ.length}問正解　${pct>=80?'🎉 完璧！':pct>=60?'📈 もう少し！':'💪 復習しよう！'}`;
+  const bd=document.getElementById('p2_resultBreakdown');bd.innerHTML='';
+  P2_THEMES.forEach((theme,i)=>{
+    const s=p2_themeScores[i];if(s.total===0)return;
+    const p=Math.round(s.correct/s.total*100);
+    const div=document.createElement('div');div.className='breakdown-item';
+    const cls=p>=80?'good':p>=60?'mid':'bad';
+    div.innerHTML=`<div class="breakdown-theme">${theme.short}</div><div class="breakdown-score ${cls}">${s.correct}/${s.total}</div>`;
+    bd.appendChild(div);
+  });
+}
+
+function p2_confirmGoHome(){if(p2_current===0||confirm('途中で終了します。進捗はリセットされます。よろしいですか？'))p2_goHome()}
+function p2_goHome(){
+  document.getElementById('p2_quizScreen').classList.remove('active');
+  document.getElementById('p2_resultScreen').classList.remove('active');
+  document.getElementById('p2_answerReveal').classList.remove('show');
+  document.getElementById('p2_selfEval').classList.remove('show');
+  document.getElementById('p2_contextBox').classList.remove('show');
+  document.getElementById('p2_revealBtn').style.display='block';
+  document.getElementById('p2_nextBtn').disabled=true;
+  document.getElementById('p2_answerInput').value='';
+  document.getElementById('p2_choicesWrap').innerHTML='';
+  document.getElementById('p2_progressBar').style.width='0%';
+  ['p2_statQ','p2_statC','p2_statR'].forEach(id=>document.getElementById(id).textContent='-');
+  document.getElementById('p2_homeScreen').style.display='block';
+}
+
+/* ── INIT ── */
+document.getElementById('p1_homeScreen').style.display='block';
+document.getElementById('p2_homeScreen').style.display='block';
+</script>
+</body>
+</html>

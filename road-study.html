@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技術士 道路 専門Ⅱ 学習ツール</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:14px;background:#f4f4f0;color:#1a1a1a;line-height:1.6}
+
+/* ── HEADER ── */
+.header{background:#1a1a2e;color:#fff;padding:1rem 1.5rem}
+.header h1{font-size:16px;font-weight:700;letter-spacing:0.03em}
+.header p{font-size:11px;color:#8888aa;margin-top:3px}
+
+/* ── TABS ── */
+.tab-bar{background:#fff;border-bottom:2px solid #e0e0d8;display:flex;padding:0 1rem;overflow-x:auto;white-space:nowrap}
+.tab-btn{padding:11px 18px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:#999;border-bottom:3px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s;font-family:inherit;flex-shrink:0}
+.tab-btn.active{color:#1a1a2e;border-bottom-color:#1a1a2e}
+.tab-btn:hover:not(.active){color:#555}
+.tab-content{display:none}.tab-content.active{display:block}
+.main{max-width:980px;margin:0 auto;padding:1rem 1rem 3rem}
+
+/* ── CONCEPT CARDS (Tab1) ── */
+.section-title{font-size:12px;font-weight:700;color:#fff;background:#1a1a2e;padding:6px 14px;border-radius:6px;margin:1.2rem 0 0.75rem;display:inline-block;letter-spacing:0.05em}
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:1rem}
+.ccard{background:#fff;border:1px solid #e0e0d8;border-radius:10px;padding:1rem 1.1rem;position:relative}
+.ccard.must{border-left:4px solid #e74c3c}
+.ccard.rec{border-left:4px solid #f39c12}
+.ccard.sub-item{border-left:4px solid #3498db}
+.clabel{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-bottom:8px;display:inline-block}
+.clabel.must{background:#fdedec;color:#c0392b}
+.clabel.rec{background:#fef9e7;color:#b7770d}
+.clabel.sub-item{background:#eaf4fd;color:#2471a3}
+.ctitle{font-size:14px;font-weight:700;color:#1a1a1a;margin-bottom:6px}
+.cwhat,.cwhy,.cdata{font-size:12px;color:#444;line-height:1.7;margin-bottom:6px}
+.cwhat strong,.cwhy strong,.cdata strong{color:#1a1a2e;font-size:10px;letter-spacing:0.05em;display:block;margin-bottom:2px}
+.ctag{font-size:10px;padding:1px 6px;background:#f0f0e8;border-radius:4px;color:#777;margin-top:6px;display:inline-block}
+.ctoggle{font-size:11px;color:#378ADD;cursor:pointer;margin-top:8px;display:block;border:none;background:none;font-family:inherit;padding:0;text-align:left}
+.cextra{display:none;margin-top:8px;padding-top:8px;border-top:1px solid #f0f0e8;font-size:12px;color:#444;line-height:1.7}
+.cextra.open{display:block}
+.cextra ul{margin-left:16px}
+.cextra li{margin-bottom:2px}
+
+/* ── LIST TAB (Tab2) ── */
+.search-bar{display:flex;gap:8px;margin-bottom:.75rem}
+.search-bar input{flex:1;padding:9px 14px;border:1px solid #d0d0c8;border-radius:8px;background:#fff;font-size:14px;font-family:inherit;outline:none}
+.search-bar input:focus{border-color:#378ADD;box-shadow:0 0 0 2px rgba(55,138,221,0.15)}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.75rem}
+.tag{padding:4px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid #ccc;background:#fff;color:#555;transition:all .15s;font-family:inherit}
+.tag.active{background:#1a1a2e;border-color:#1a1a2e;color:#fff}
+.list-count{font-size:12px;color:#888;margin-bottom:.75rem}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.lcard{background:#fff;border:1px solid #e0e0d8;border-radius:10px;padding:1rem 1.1rem;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.lcard:hover{border-color:#aaa;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.lcard.open{border-color:#378ADD;border-width:1.5px;box-shadow:0 2px 12px rgba(55,138,221,.12)}
+.lcard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.lnum{font-size:11px;color:#999;font-weight:600;white-space:nowrap;margin-top:2px;background:#f4f4f0;padding:2px 6px;border-radius:4px}
+.lq{font-size:13px;font-weight:600;color:#1a1a1a;line-height:1.5;flex:1}
+.lchev{font-size:16px;color:#bbb;transition:transform .2s;flex-shrink:0;margin-top:2px;user-select:none}
+.lcard.open .lchev{transform:rotate(180deg);color:#378ADD}
+.lbadges{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.lbadge{font-size:11px;padding:2px 8px;border-radius:10px;background:#E6F1FB;color:#185FA5;font-weight:500}
+.ldetail{display:none;margin-top:12px;border-top:1px solid #f0f0e8;padding-top:12px}
+.lcard.open .ldetail{display:block}
+.dlabel{font-size:10px;font-weight:700;color:#999;letter-spacing:.08em;margin-bottom:6px;margin-top:14px}
+.dlabel:first-child{margin-top:0}
+.dkw{font-size:12px;color:#444;background:#fafaf7;border-radius:6px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px}
+.kwchip{display:inline-block;padding:2px 8px;background:#fff;border:1px solid #e0e0d8;border-radius:6px;font-size:12px;color:#333}
+.dkoushi{font-size:13px;color:#1a1a1a;line-height:1.8}
+.dkoushi li{margin-left:18px;margin-bottom:3px}
+.dkoushi li.sub{margin-left:32px;color:#555;font-size:12px;list-style:disc}
+.lempty{text-align:center;padding:3rem;color:#aaa;font-size:14px;grid-column:1/-1}
+
+/* ── QUIZ TAB (Tab3) ── */
+.quiz-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:1rem;background:#fff;border:1px solid #e0e0d8;border-radius:10px;margin-bottom:1rem}
+.quiz-ctrl label{font-size:13px;color:#555;font-weight:500}
+.quiz-ctrl select{padding:6px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;font-family:inherit;background:#fff}
+.qbtn{padding:8px 18px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+.qbtn.start{background:#1a1a2e;color:#fff}.qbtn.start:hover{background:#2d2d4e}
+.qbtn.sec{background:#f0f0e8;color:#333;border:1px solid #ccc}.qbtn.sec:hover{background:#e0e0d8}
+.qprog{font-size:12px;color:#888;margin-left:auto}
+
+.qcard{background:#fff;border:1.5px solid #e0e0d8;border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.qno{font-size:11px;color:#aaa;font-weight:600;margin-bottom:8px}
+.qq{font-size:15px;font-weight:700;color:#1a1a1a;line-height:1.6;margin-bottom:1rem}
+.qcat{font-size:11px;padding:2px 8px;border-radius:10px;background:#E6F1FB;color:#185FA5;font-weight:500;display:inline-block;margin-bottom:1rem}
+
+.ans-area{display:none;margin-top:1rem;border-top:1px solid #f0f0e8;padding-top:1rem}
+.ans-area.show{display:block}
+.ans-lbl{font-size:10px;font-weight:700;color:#999;letter-spacing:.08em;margin-bottom:6px}
+.ans-kw{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ans-kw span{font-size:12px;padding:3px 10px;background:#E6F1FB;color:#185FA5;border-radius:6px;border:1px solid #b5d4f4}
+.ans-koushi{font-size:13px;color:#1a1a1a;line-height:1.8;background:#fafaf7;border-radius:8px;padding:1rem}
+.ans-koushi li{margin-left:18px;margin-bottom:3px}
+.ans-koushi li.sub{margin-left:32px;color:#555;font-size:12px;list-style:disc}
+
+.qactions{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap;align-items:center}
+.show-ans-btn{padding:9px 20px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;background:#378ADD;color:#fff;transition:background .15s}
+.show-ans-btn:hover{background:#185FA5}
+.rate-row{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.rate-row.show{display:flex}
+.rlbl{font-size:13px;color:#555;font-weight:500}
+.rbtn{padding:7px 16px;border-radius:8px;border:1.5px solid;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.r-ok{border-color:#2ecc71;color:#27ae60;background:#eafaf1}.r-ok:hover{background:#2ecc71;color:#fff}
+.r-ng{border-color:#e74c3c;color:#c0392b;background:#fdedec}.r-ng:hover{background:#e74c3c;color:#fff}
+.r-mid{border-color:#f39c12;color:#d68910;background:#fef9e7}.r-mid:hover{background:#f39c12;color:#fff}
+
+.result-box{background:#fff;border:1.5px solid #e0e0d8;border-radius:12px;padding:1.5rem;text-align:center}
+.result-box .rtitle{font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:.5rem}
+.result-box .rscore{font-size:48px;font-weight:700;color:#1a1a2e;margin:1rem 0}
+.rbars{display:flex;gap:12px;justify-content:center;margin:1rem 0;flex-wrap:wrap}
+.rbar{padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600}
+.rbar.ok{background:#eafaf1;color:#27ae60;border:1.5px solid #2ecc71}
+.rbar.mid{background:#fef9e7;color:#d68910;border:1.5px solid #f39c12}
+.rbar.ng{background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c}
+.review-list{text-align:left;margin-top:1.5rem;border-top:1px solid #f0f0e8;padding-top:1rem}
+.review-title{font-size:12px;font-weight:700;color:#e74c3c;margin-bottom:8px}
+.review-item{font-size:13px;color:#444;padding:4px 0;border-bottom:1px solid #f5f5f2}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>技術士 建設部門「道路」 専門Ⅱ 学習ツール</h1>
+  <p>Ⅱ-1 設計系・制度系 概念整理 ／ Ⅱ-2 論文骨子39問 ／ クイズ</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('concept')">📐 設計系概念整理</button>
+  <button class="tab-btn" onclick="switchTab('list')">📋 論文骨子一覧</button>
+  <button class="tab-btn" onclick="switchTab('quiz')">🎯 クイズ</button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TAB 1: 設計系・制度系 概念整理
+═══════════════════════════════════════════ -->
+<div id="tab-concept" class="tab-content active">
+<div class="main">
+
+  <span class="section-title">【設計系メイン】 7概念</span>
+  <div class="concept-grid" id="concept-main"></div>
+
+  <span class="section-title">【設計系・計画系 追加】 6概念（画像にない重要テーマ）</span>
+  <div class="concept-grid" id="concept-add"></div>
+
+  <span class="section-title">【制度系サブ】 2概念</span>
+  <div class="concept-grid" id="concept-sub"></div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TAB 2: 論文骨子一覧
+═══════════════════════════════════════════ -->
+<div id="tab-list" class="tab-content">
+<div class="main">
+  <div class="search-bar">
+    <input type="text" id="q" placeholder="キーワード検索（例：渋滞、TDM、SIC、緑化）" oninput="renderList()">
+  </div>
+  <div class="tag-row" id="tags"></div>
+  <div class="list-count" id="lcnt"></div>
+  <div class="card-grid" id="lgrid"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TAB 3: クイズ
+═══════════════════════════════════════════ -->
+<div id="tab-quiz" class="tab-content">
+<div class="main">
+  <div class="quiz-ctrl">
+    <label>カテゴリ</label>
+    <select id="qz-cat"><option value="all">すべて</option></select>
+    <label>問題数</label>
+    <select id="qz-count">
+      <option value="5">5問</option>
+      <option value="10" selected>10問</option>
+      <option value="20">20問</option>
+      <option value="all">全問</option>
+    </select>
+    <button class="qbtn start" onclick="startQuiz()">▶ スタート</button>
+    <span class="qprog" id="qprog"></span>
+  </div>
+  <div id="qarea"></div>
+</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   CONCEPT DATA (Tab1)
+══════════════════════════════════════════ */
+const CONCEPTS_MAIN = [
+{level:"must",title:"設計速度",what:"道路の構造設計の基準となる速度。線形・視距・縦断勾配など全ての設計基準値がこれから導かれる",why:"走行速度は運転者・交通状況で変わるため、設計上の基準値を固定して安全性と一貫性を確保するため",data:"第1種1級：120/100/80 km/h　第1種2級：80/60 km/h　第3種1級（一般郊外）：60 km/h　第4種（市街地）：40/30 km/h",extra:null,tag:"道路構造令 第15条"},
+{level:"must",title:"道路の区分",what:"道路を機能・地域・地形・計画交通量で分類する体系。第1〜4種×複数の級で構成。全ての設計基準値がこの区分に紐づく",why:"道路に求められる機能（幹線・生活道路など）によって安全性・走行性の要求が異なるため、設計基準を区分ごとに設定",data:"第1種：高速道路（AC制限あり）　第2種：都市高速　第3種：一般道路（郊外部）　第4種：一般道路（都市部）　各1〜5級（交通量・地形で細分）",extra:"【答案での使い方】「当該道路は第○種○級に該当し、設計速度〜km/h、設計基準交通量〜台/日に基づき設計する」",tag:"道路構造令 第3〜5条"},
+{level:"must",title:"曲線半径・曲線拡幅",what:"平面曲線の半径。設計速度が高いほど大きな半径が必要（遠心力の限界から決まる）。曲線部では車体がはみ出すため外側に拡幅する",why:"曲線が曲がりすぎると外輪側に大きな遠心力がかかり横転・逸脱リスクが高まるため。拡幅は車線幅を安全に保つため",data:"設計速度60km/h → 最小曲線半径150m　設計速度80km/h → 最小曲線半径280m　拡幅量：曲線半径・車線数に応じ0.25〜1.0m程度",extra:"【答案セット】縦断曲線（凸・凹）との組み合わせ。変化点では視距確保のため縦断曲線を設ける。遠心力→横方向摩力→片勾配との関係も説明すること",tag:"道路構造令 第16・17条"},
+{level:"must",title:"視距（停止・追越）",what:"運転者が障害物・先行車を認知してから安全に対処するための必要な前方見通し距離。2種類ある",why:"視距不足は正面衝突・追突の直接要因になるため。曲線・縦断変化点・交差点で特に確保が重要",data:"設計速度60km/h → 停止視距75m　設計速度80km/h → 停止視距110m　追越視距：停止視距の約5〜7倍（400〜700m程度）",extra:"【2種類の違い】停止視距：前方障害物を認知し停止できる距離（反応時間2.5秒＋制動距離）。追越視距：対向車線にはみ出して追い越せる距離→追越禁止区間で省略可",tag:"道路構造令 第20条"},
+{level:"rec",title:"縦断勾配",what:"道路の縦断方向（上り下り）の傾き。設計速度・道路区分・地形（平地/山地）によって最大値が決まる",why:"急勾配は大型車の速度低下（登坂）・制動距離超過（下り坂）を招き、交通容量低下・事故リスクが高まるため",data:"高速道路（第1種）：最大5%（山地は6%）　一般道（第3種）：最大6%（山地は9%）　縦断勾配の最小：0.3%（排水確保）",extra:"【セット】縦断曲線（凸・凹）との組み合わせ。変化点では視距確保のため縦断曲線を設ける",tag:"道路構造令 第21条"},
+{level:"rec",title:"横断構成",what:"道路を横方向に見たときの各要素の配置・幅員構成。車道・中央帯・路肩・歩道などで構成",why:"道路の機能・交通量・用地制約に応じて各要素を適切に配置することで安全性・円滑性・沿道環境を確保するため",data:"車道（走行空間）：3.0〜3.75m/車線　路肩：故障車退避・構造保護：0.5〜3.0m　中央帯：対向分離・側方余裕　歩道：歩行者・自転車の安全確保",extra:"【答案での使い方】「道路の区分・計画交通量・用地制約に応じて各要素を適切に配置し、路肩・歩道を確保した横断構成とする」",tag:"道路構造令 第10〜14条"},
+{level:"sub-item",title:"建築限界",what:"道路上に構造物・障害物を設けてはならない空間の限界。車両・歩行者が安全に通行できる空間を確保する",why:"橋梁・トンネル・交差点等では建築限界確保が前提。その中に他テーマが入る形で記述",data:"高速道路：高さ4.5m（一般）/ 4.8m（特殊車両通行指定）　幅：車道幅員と同じ　歩道の高さ：2.5m",extra:"「橋梁・トンネル・交差点等では建築限界を確保した上で構造物を設計する」など他テーマの中での記述が多い",tag:"道路構造令 第12条"}
+];
+
+const CONCEPTS_ADD = [
+{level:"must",title:"計画交通量・設計時間交通量",what:"計画交通量：計画目標年次（10〜20年後）に通行すると予測される年平均日交通量（台/日）。道路の区分・車線数の決定基準。設計時間交通量：計画交通量のピーク特性を反映した1時間当たり交通量（K値・D値で換算）",why:"計画目標年次の交通需要に対応した道路規格を決定するため。ピーク時の安全・円滑な通行を確保するため",data:"設計時間交通量＝計画交通量×K値(%)×D値(%)÷100　K値：30番目時間交通量/年平均日交通量（一般路線：8〜10%程度）　30番目時間交通量を標準とする理由：年間29時間は上回るが経済的な設計が可能",extra:"【観光路線の特例】季節変動が大きい場合は80〜100番目時間交通量を採用し過大設計を防ぐ\n【答案での使い方】「計画交通量を設計基準交通量で除して車線数を決定し、30番目時間交通量を設計時間交通量として用いる」",tag:"道路構造令 第6条・道路交通センサス"},
+{level:"must",title:"設計基準交通量・交通容量",what:"設計基準交通量：1車線あたりの許容日交通量（台/日）。車線数＝計画交通量÷設計基準交通量。交通容量：ある断面を1時間に通過しうる乗用車台数（台/時）。基本→可能→設計の3段階",why:"車線数決定・道路規格設定に用いる客観的な基準。実態の交通量と道路の許容能力を比較するため",data:"基本交通容量：道路条件が理想的な場合の上限（多車線道路：約2200台/時/車線）　可能交通容量：実態道路条件での容量　設計交通容量：可能交通容量×計画水準低減率",extra:"【R7本試験で出題】「設計基準交通量の概念と用途・適用上の留意点」\n【答案での使い方】「計画交通量を設計基準交通量で除し車線数を算出する。大型車混入率・地形条件等を踏まえ柔軟に運用する」",tag:"道路構造令 第18・19条"},
+{level:"must",title:"交通需要推計（4段階推定法）",what:"将来の交通量を推計する標準的手法。①生成→②発生・集中→③分布→④分担→⑤配分の5段階（4段階は④分担を交通手段分担とするもの）",why:"道路計画・車線数決定・費用便益分析の基礎データとなる将来交通量を客観的に推計するため",data:"①生成交通量：人口1人あたりのトリップ数を予測　②発生・集中：どこで発生しどこに集中するか　③分布：ゾーン間のODを推計　④手段分担：自動車・鉄道の分担率を推計　⑤配分：どのルートを通るか推計",extra:"【補足調査】OD調査（自動車起終点）・パーソントリップ調査（人の移動）・物資流動調査\n【R3技術士本試験で出題】「交通需要推計手法（4段階推定法）の概略手順を説明せよ」",tag:"交通工学・都市計画"},
+{level:"rec",title:"設計車両",what:"道路の幅員構成・曲線拡幅・縦断勾配・視距など構造設計の基礎条件となる標準的な車両。普通自動車・セミトレーラ連結車など種別がある",why:"車両の大きさは道路の全構造要件（幅員・曲線・縦断など）に影響するため、設計の基準となる車両を明確に定める必要がある",data:"普通自動車：幅2.5m・長10m・高3.8m　セミトレーラ連結車：幅2.5m・長16.5m・高4.0m（規格の高い道路のみ）\nセミトレーラは幾何条件の制約が大きいため全道路への適用は非経済的",extra:"【答案での使い方】「設計車両（普通自動車/セミトレーラ）を設定し、軌跡に基づき曲線半径・拡幅量・縦断勾配を設計する」",tag:"道路構造令 第9条"},
+{level:"rec",title:"路肩",what:"車道・歩道等に接続して設置される道路の側端部分。主要構造部の保護と交通安全の確保が主目的",why:"路肩がないと故障車が車道をふさぎ交通混雑・事故が発生する。道路主要構造部（路床・路盤）を雨水浸入から保護するため",data:"高速道路：右側路肩2.5〜3.0m（非常停車帯として機能）　一般道路：0.5〜1.75m（道路区分による）　切土部：視距の確保にも貢献",extra:"【路肩の機能6点】①道路主要構造部の保護　②故障車退避・交通混乱防止　③側方余裕幅（安全・快適性）　④曲線部での視距増大　⑤歩行者・自転車の通行空間（歩道のない道路）　⑥維持作業・地下埋設物のスペース\n【R5本試験で出題】「路肩の機能と設置時の留意点を述べよ」",tag:"道路構造令 第13条"},
+{level:"rec",title:"舗装種別選定",what:"道路の舗装をアスファルト系またはコンクリート系から選定する判断。交通条件・地盤条件・環境条件・施工条件などを総合的に判断",why:"舗装構造は交通荷重・環境条件で大きく異なるため、適切な選定により耐久性・安全性・経済性を確保するため",data:"アスファルト：一般的・施工性良・維持補修容易　コンクリート：耐久性高・トンネル（反射率）・交通量が極めて多い路線\n設計期間：原則10年（舗装計画交通量は大型車交通量で設定）",extra:"【選定に必要な情報】①大型車交通量等の交通条件　②切土盛土・軟弱地盤の地盤情報　③トンネル・橋梁等の構造物条件　④騒音等環境条件　⑤施工条件（施工機材）\n【R5本試験で出題】「車道の舗装種別選定にあたり必要な情報と選定の流れを述べよ」",tag:"舗装の構造に関する技術基準"}
+];
+
+const CONCEPTS_SUB = [
+{level:"sub-item",title:"緊急輸送道路・無電柱化",what:"緊急輸送道路：災害時に救助・物資輸送に使う道路ネットワーク。第1次（高速・国道）〜第3次（市町村道）に区分。無電柱化：電柱倒壊による道路閉塞を防ぎ緊急輸送道路を確保",why:"能登半島地震等で孤立集落・緊急輸送困難が発生。防災拠点としての道路機能強化が政策的に推進",data:"無電柱化推進計画（第3次）：2027年度末までに国道の無電柱化率向上を目標",extra:"【答案での使い方】「何が・なぜ・どう変わったか」の3点を押さえればOK。法文の丸暗記は不要",tag:"R2法改正・防災"},
+{level:"sub-item",title:"道路法改正の概要",what:"直近の道路法改正ポイント（年別）。制度問題は改正年から1〜2年後に出題される傾向",why:"Ⅱ-1-2は直近改正テーマが必ず出る。改正背景→内容→効果の流れで論述できれば高得点",data:"①盛土規制法（R4）：盛土崩壊防止の許可制導入　②道路法改正（R3）：防災拠点自動車駐車場の創設　③重要物流道路制度：特殊車両通行の円滑化　④自動運転・EV対応：路面標示・充電インフラ整備",extra:"【答案の広げ方】「OO法の改正により〜が制度化されたことを踏まえ、担当技術者としてxx留意する」",tag:"R1〜R6 制度改正"}
+];
+
+/* ── render concepts ── */
+function renderConcepts(arr, containerId){
+  const el = document.getElementById(containerId);
+  arr.forEach(c=>{
+    const div = document.createElement('div');
+    div.className = 'ccard ' + c.level;
+    const labelText = c.level==='must' ? '◎ 必須' : c.level==='rec' ? '△ 推奨' : '▲ サブ';
+    const extraId = 'ex-' + Math.random().toString(36).slice(2);
+    div.innerHTML = `
+      <span class="clabel ${c.level}">${labelText}</span>
+      <div class="ctitle">${c.title}</div>
+      <div class="cwhat"><strong>何か</strong>${c.what}</div>
+      <div class="cwhy"><strong>なぜ設定するか</strong>${c.why}</div>
+      <div class="cdata"><strong>主な数値・体系</strong>${c.data}</div>
+      ${c.extra ? `<button class="ctoggle" onclick="toggleExtra('${extraId}',this)">▶ 答案での使い方・補足を見る</button><div class="cextra" id="${extraId}">${c.extra.replace(/\n/g,'<br>')}</div>` : ''}
+      <span class="ctag">${c.tag}</span>`;
+    el.appendChild(div);
+  });
+}
+renderConcepts(CONCEPTS_MAIN,'concept-main');
+renderConcepts(CONCEPTS_ADD,'concept-add');
+renderConcepts(CONCEPTS_SUB,'concept-sub');
+
+function toggleExtra(id, btn){
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+  btn.textContent = el.classList.contains('open') ? '▼ 閉じる' : '▶ 答案での使い方・補足を見る';
+}
+
+/* ══════════════════════════════════════════
+   LIST / QUIZ DATA (Tab2 & Tab3)
+══════════════════════════════════════════ */
+const LDATA = [
+{no:"101",q:"カーブサイドの有効利用方法について述べよ",cat:"空間再配分",kw:["駐停車スペース（バス停・荷捌き・モビリティハブ）","自転車・歩行者・スモールモビリティ通行空間","オープンカフェ・臨時店舗（専用許可）"],koushi:["【背景】都市部で自動車交通量が減少し、道路空間の再配分が求められている","【定義】カーブサイドとは路肩・停車帯・歩道縁石沿いの空間のこと","【方策①】地域ニーズに合った駐停車スペース整備（バス停・荷捌き場・モビリティハブ・移動店舗）","【方策②】自転車・歩行者・スモールモビリティの通行空間として活用","【方策③】専用許可によるオープンカフェ・臨時店舗への活用（賑わい創出）","【留意点】安全性確保・利用者間の錯綜防止・運用ルールの明確化"]},
+{no:"102",q:"無電柱化の目的を3つ挙げて説明せよ",cat:"防災・景観",kw:["防災（地震・台風時の倒壊防止）","景観向上","歩行空間の確保（バリアフリー）"],koushi:["【背景】頻発する自然災害と都市景観への意識向上","【目的①】防災：地震・強風時の電柱倒壊による道路閉塞・避難路遮断を防止","【目的②】景観：歴史的街並みや観光地での景観形成・外国人観光客への対応","【目的③】空間確保：歩行者・自転車の安全な通行空間創出（バリアフリー推進）","【手法】共同溝・簡易BOX・浅埋工法の使い分け","【課題】整備コストが高い・狭小道路での施工困難・維持管理体制の構築"]},
+{no:"103",q:"観光客のための歩道整備の内容を3つ挙げて貢献を示せ",cat:"歩道・歩行者",kw:["歩道拡幅（スーツケース・車いす対応）","自転車分離","バリアフリー・多言語サイン・景観"],koushi:["【背景】インバウンド増加・多様な歩行者ニーズへの対応","【整備①】拡幅：スーツケース・車いすを考慮した幅員確保、混雑緩和→観光消費拡大に貢献","【整備②】自転車分離：歩行者と自転車の錯綜防止、安全性向上","【整備③】バリアフリー・ユニバーサルデザイン・多言語サイン・景観整備","【効果】観光消費拡大・地域活性化・国際競争力の強化","【留意点】既存道路幅員の制約→空間再配分・電柱地中化との連携"]},
+{no:"104",q:"自転車道整備のニーズを概説し具体的な整備手法を2つ挙げよ",cat:"自転車",kw:["ネットワーク化","交差点の通過形態の整理","歩道分割（歩行者帯と自転車帯）","車道配分（自転車レーン・矢羽根）"],koushi:["【ニーズ①】健康志向・エコ志向・通勤利用者の増加","【ニーズ②】安全確保：歩行者との錯綜・自動車との接触事故の防止","【ニーズ③】ネットワーク化：連続した自転車空間の確保","【手法①】歩道分割：歩道を歩行者帯と自転車通行帯に分離（低コスト・既存道路活用）","【手法②】車道配分：車道の一部を自転車レーンとして再配分（専用レーン・矢羽根マーク）","【留意点】交差点部の安全設計・連続性の確保・逆走対策"]},
+{no:"105",q:"物流モーダルコネクトの強化の内容を概説せよ",cat:"物流",kw:["ネットワーク化（高速道路・港湾・鉄道貨物駅の連携）","SIC本線直結型","アクセス道路の整備"],koushi:["【背景】物流2024年問題・CO2削減・ドライバー不足への対応","【内容①】ネットワーク化：高速道路・幹線道路・港湾・鉄道貨物駅の連携強化","【内容②】SIC整備：本線直結型による大型車の効率的なアクセス確保","【内容③】アクセス道路の整備：物流拠点・工業団地への道路拡幅・舗装強化","【効果】輸送コスト削減・CO2排出抑制・地域経済の活性化","【留意点】複数機関との調整・整備優先順位の設定"]},
+{no:"106",q:"歩車を分離する形式を3つ挙げて説明せよ",cat:"交通安全",kw:["構造物分離（擁壁・ガードレール・植栽）","視覚分離（カラー舗装・側線）","立体分離（歩道橋・地下道）"],koushi:["【背景】歩行者・自転車の死亡事故防止","【形式①】構造物分離：擁壁・境界ブロック・植栽・ガードレールで物理的に分離","【形式②】視覚分離：カラー舗装・側線で視覚的に分離（低コスト・既存道路への適用容易）","【形式③】立体分離：歩道橋・ペデストリアンデッキ・地下道による完全分離","【選定基準】交通量・歩行者量・用地制約・コスト・バリアフリーの観点から総合判断","【留意点】立体分離はバリアフリーへの配慮が必要（エレベーター設置等）"]},
+{no:"107",q:"我が国の高速道路のIC間が長いことによる問題点と解決策を述べよ",cat:"高速道路",kw:["アクセス性の低下","緊急時対応の遅延","SIC（スマートIC）の整備"],koushi:["【現状】日本の高速道路はIC間距離が平均約10km（欧米の約2倍）","【問題①】アクセス性の低下：地域住民・物流事業者の利便性が低い","【問題②】緊急時対応の遅延：事故・災害時に救助・復旧に支障","【解決策】SIC（スマートIC）の整備：ETCのみ対応だが低コスト","【SICの種類】本線直結型（大型車可・誤進入リスク）、SA/PA接続型（普通車のみ・安全）","【留意点】アクセス道路の同時整備・誤進入時のUターン路確保"]},
+{no:"108",q:"高速道路のネットワーク化の目的を多面的に述べよ",cat:"高速道路",kw:["渋滞解消（交通分散）","時間短縮・物流効率化","災害時のリダンダンシー確保"],koushi:["【目的①】渋滞解消：交通を分散させ都市部の慢性渋滞を緩和","【目的②】時間短縮・物流効率化：企業の生産性向上・物流コスト削減","【目的③】災害時のリダンダンシー確保：1路線被災時も代替路で輸送継続","【具体策】ミッシングリンクの解消・環状道路の整備・暫定2車線の4車線化","【留意点】整備優先順位の設定・財源確保・PPP/PFI等の民間活力活用"]},
+{no:"109",q:"道路のストック効果を最大化するための方策を複数示せ",cat:"ストック効果",kw:["賢く使う・賢く投資（選択と集中）","見える化・見せる化（国民への説明）","マネジメントサイクルの確立（PDCA）"],koushi:["【ストック効果の定義】安全・安心効果・生活の質向上効果・生産性向上効果の3区分","【方策①】賢く使う：既存道路の空間再配分・渋滞対策・TDMの推進","【方策②】賢く投資：費用対効果分析に基づく選択と集中・老朽化対策の優先化","【方策③】見える化・見せる化：整備効果を国民にわかりやすく伝え理解促進","【方策④】マネジメントサイクルの確立：点検→診断→措置→記録のPDCAで長寿命化"]},
+{no:"110",q:"高速道路におけるSA/PAの高度化の内容を述べよ",cat:"高速道路",kw:["駐車マス拡充（大型車・身障者）","SA・PA新設・機能強化","カーボンニュートラル対応（EV充電・太陽光）"],koushi:["【背景】大型車ドライバーの休憩ニーズ・EV普及・観光需要の増加","【内容①】駐車マスの拡充：大型車・身障者用スペースの不足解消","【内容②】SA・PAの新設・機能強化：IC間が長い区間への追加設置","【内容③】カーボンニュートラル対応：EV充電設備・太陽光パネル・省エネ照明の導入","【効果】ドライバーの安全確保・観光消費拡大・環境負荷低減","【留意点】コンセッション方式等による民間活力の活用"]},
+{no:"112",q:"道路・交通とイノベーションのための道路整備について述べよ",cat:"ICT・イノベーション",kw:["ICT技術（センサー・ETC2.0・V2X通信）","物流の効率化（自動運転・隊列走行）","低速モビリティ通行空間"],koushi:["【背景】自動運転・MaaS・電動キックボード等の新モビリティの普及","【整備①】ICT技術：センサー・カメラ・ETC2.0・V2X通信インフラの整備","【整備②】物流効率化：自動運転トラック対応・隊列走行対応の道路整備","【整備③】低速モビリティ：電動キックボード・パーソナルモビリティの通行空間整備","【効果】交通安全向上・物流コスト削減・高齢者の移動支援","【留意点】新旧モビリティの混在管理・法制度との整合・段階的導入"]},
+{no:"113",q:"SICのタイプを2種類挙げメリット・デメリットを述べよ",cat:"高速道路",kw:["本線直結型（大型車可・誤進入リスク）","SA/PA接続型（普通車のみ・安全）"],koushi:["【SICの背景】IC間距離が長く地域アクセスが不便なため低コストなSICで補完","【型①】本線直結型：メリット＝大型車可・高速アクセス　デメリット＝本線すりつけ工事・誤進入Uターン路確保が困難","【型②】SA/PA接続型：メリット＝誤進入対処容易・既存施設活用　デメリット＝普通車のみ・SA/PA容量制約","【選定】地域の物流ニーズ・大型車比率・用地制約を踏まえて選定"]},
+{no:"115",q:"道路ネットワークのリダンダンシー効果と必要なハード整備について述べよ",cat:"防災・ネットワーク",kw:["渋滞解消・利便性向上","防災（代替路確保）","ミッシングリンク解消・耐震化・無電柱化"],koushi:["【リダンダンシーの定義】1路線が被災・閉塞した際に代替路で機能を維持できる冗長性","【効果①】渋滞解消：交通を分散させ特定路線への集中を防止","【効果②】ネットワーク化：地域間連携・物流の安定確保","【効果③】防災：被災時の救援・物資輸送・避難路の確保","【ハード整備①】ミッシングリンクの解消","【ハード整備②】構造物の耐震化・液状化対策・無電柱化による信頼性向上"]},
+{no:"116",q:"道路の線形計画時に視距の確保のために検討すべき項目を述べよ",cat:"線形・設計",kw:["縦断視距（縦断曲線での見通し）","平面視距（カーブ内側の障害物）","隅切り部の視距（交差点の見通し）"],koushi:["【視距の定義】ドライバーが障害物を認識し安全に停止・追越できる前方距離","【項目①】縦断視距：縦断曲線（凸型・凹型）での見通し確保→曲線半径・曲線長の検討","【項目②】平面視距：平面曲線での内側障害物（法面・建物）による視距不足→切土・防護柵設置","【項目③】隅切り部の視距：交差点の隅切りによる見通し確保","【設計基準】道路構造令に基づく設計速度ごとの視距確保が原則","【留意点】縦断・平面が複合する3次元線形での検討・季節変化への対応"]},
+{no:"118",q:"暫定2車線高速道路のメリットと問題点を述べよ",cat:"高速道路",kw:["早期開通・早期ネットワーク化","リダンダンシー不足（全線閉鎖リスク）","正面衝突事故（中央分離帯なし）"],koushi:["【定義】4車線の用地を確保しつつ2車線で暫定開通する整備方式","【メリット①】早期開通：少ない初期費用でネットワーク効果を早期に発現","【メリット②】早期ネットワーク化：ミッシングリンクを優先的につなぎ物流・防災に貢献","【問題①】リダンダンシーの欠如：対向車線との物理的分離がなく被災時に全線閉鎖","【問題②】正面衝突事故：中央分離帯なしのため重大事故リスクが高い","【対策】ワイヤーロープ式防護柵の設置・4車線化の早期推進"]},
+{no:"120",q:"物流のモーダルシフトを進める意義とそのための道路整備を述べよ",cat:"物流",kw:["低炭素化（鉄道はトラックの約1/7のCO2）","省エネ・2024年問題対応","ネットワーク化・モーダルコネクト強化"],koushi:["【モーダルシフトの定義】トラック輸送から鉄道・船舶への輸送手段転換","【意義①】低炭素化：CO2排出量の大幅削減","【意義②】省エネ：エネルギー消費の効率化","【意義③】2024年問題対応：ドライバー不足解消","【道路整備①】ネットワーク化：港湾・鉄道貨物駅へのアクセス道路の整備","【道路整備②】モーダルコネクトの強化：SIC・物流拠点周辺のアクセス改善"]},
+{no:"121",q:"TDMについて概説しその中で道路整備として実施する対策を述べよ",cat:"TDM",kw:["経路変更・手段変更・発生源調整・時間帯調整","モーダルシフト（結節点・歩道・自転車道）","ロードプライシング（ネットワーク化・ETCゲート）"],koushi:["【TDMの定義】交通需要そのものを調整することで渋滞を解消するソフト・ハード対策の総称","【TDMの4手法】経路の変更・手段の変更（モーダルシフト）・発生源の調整・時間帯の調整","【道路整備①】モーダルシフト推進：交通結節点整備・歩道整備・自転車道整備","【道路整備②】ロードプライシング推進：ネットワーク化・ETCゲートの設置","【効果】渋滞解消・CO2削減・物流効率化","【留意点】ソフト対策だけでは効果限定的→ハード整備との一体的推進が必要"]},
+{no:"123",q:"道路の渋滞解消の効果を3つ挙げて説明せよ",cat:"渋滞対策",kw:["時間短縮（生産性向上）","省エネ（燃料消費削減）","低炭素（CO2・NOx削減）"],koushi:["【効果①】時間短縮：通勤・物流時間の削減→企業の生産性向上","【効果②】省エネ：アイドリング・低速走行の減少→燃料消費量の削減","【効果③】低炭素：CO2・NOx排出量の削減→カーボンニュートラルへの貢献","【渋滞解消の手法】環状線整備・立体交差化・ボトルネック解消・TDM・ロードプライシング","【留意点】ハード対策とTDM（ソフト）の組み合わせで最大効果を発揮"]},
+{no:"124",q:"高速道路のミッシングリンクの解消方法を述べよ",cat:"高速道路",kw:["便益に緊急時・防災効果を追加","暫定2車線での早期開通","既設一般道の暫定活用"],koushi:["【ミッシングリンクの定義】高速道路ネットワークが途切れ連続通行できない区間","【解消方法①】費用対効果の便益に緊急時・防災効果を追加→事業化の根拠を強化","【解消方法②】暫定2車線での早期開通→ネットワーク効果を先行発現","【解消方法③】既設の一般道を暫定的に高速道路として活用","【整備効果】物流効率化・観光振興・防災リダンダンシーの確保"]},
+{no:"125",q:"メンテナンスサイクルの中の診断の4つの区分について説明せよ",cat:"維持管理",kw:["健全（支障なし）","予防保全段階（早期対処で長寿命化）","早期措置段階（支障生じる可能性）","緊急措置段階（即時対応）"],koushi:["【診断の位置づけ】点検結果を基に構造物の状態を区分し措置の優先度を決定するプロセス","【区分①】健全：機能に支障なし→通常の維持管理を継続","【区分②】予防保全段階：機能に支障はないが放置すると悪化→計画的に措置（LCC最小化）","【区分③】早期措置段階：機能に支障が生じる可能性→早期に対策","【区分④】緊急措置段階：機能に支障が生じているまたは著しく高い→即時対応","【活用】診断結果をDBに記録し次回点検・措置計画に反映"]},
+{no:"130",q:"道路整備におけるPPP・PFIの活用事例を挙げメリットおよび今後の課題を示せ",cat:"事業制度",kw:["愛知道路コンセッション（運営権売却）","民間資金・技術力の活用","官民の責任分担の明確化"],koushi:["【定義】PPP：官民連携。PFI：民間資金を活用したインフラ整備・運営手法","【活用事例】愛知道路コンセッション：有料道路の運営権を民間に売却し料金設定・維持管理を民間が担う","【メリット①】民間の資金調達力：公共財政の制約を補い早期整備","【メリット②】民間の技術・ノウハウ：効率的な運営・コスト削減","【課題①】官民の責任分担の設計：リスク分担の明確化が難しい","【課題②】地方自治体の契約管理・モニタリング能力の向上"]},
+{no:"133",q:"ロードプライシングを概説し適用例を述べよ",cat:"TDM",kw:["通行料金による交通流コントロール","圏央道での都心迂回誘導","ネットワーク化・ETC普及率が導入条件"],koushi:["【定義】道路の通行に料金を課すことで交通需要を時間・経路・手段の面でコントロールする手法","【目的】渋滞解消・CO2削減・公共交通へのモーダルシフト促進","【適用事例】圏央道：都心高速と同程度の料金設定で都心経由から圏央道へ誘導→渋滞解消実績","【導入条件】代替経路の確保（ネットワーク化）・ETC機器の普及率","【留意点】適用区間・時間帯・料金水準の設定→事後検証で効果を確認","【課題】低所得者層への影響（逆進性）・政治的合意形成"]},
+{no:"134",q:"ローカルルールのメリットデメリットを述べよ",cat:"事業制度",kw:["メリット：経済性・整備促進","デメリット：安全性低下リスク・事例散逸","対策：事例DBの構築・共有化"],koushi:["【定義】道路構造令等の標準的な基準を地域の実情に合わせて柔軟に運用するルール","【メリット①】経済性：標準仕様より低コストで整備可能","【メリット②】整備促進：狭小道路・山間部等で標準基準が適用困難な箇所の整備を実現","【デメリット①】安全性の低下リスク：基準を下回る設計により事故・損傷リスクが増加","【デメリット②】事例の散逸：DBに記録・共有されなければ知見が蓄積されない","【対策】事例のDB化・共有化→全国での水平展開と安全性確認のPDCA"]},
+{no:"136",q:"交通安全対策のための交差点改良について整備内容を述べよ",cat:"交通安全",kw:["左折巻き込み防止（二段階停止線・カラー舗装）","視距の改善（隅切り・障害物除去）","歩道分離（歩道橋・地下道）"],koushi:["【背景】交差点は死亡事故の発生が集中する箇所（全交通事故の約半数）","【整備①】左折巻き込み防止：二段階停止線・カラー舗装・分離柵","【整備②】視距の改善：隅切り拡大・障害物除去による見通し確保","【整備③】歩道分離：歩道橋・地下道・ガードレールによる歩車完全分離","【付加整備】右折レーン設置・交差点拡幅・ラウンドアバウト導入","【留意点】プローブデータ・事故データによる危険箇所の優先抽出"]},
+{no:"139",q:"ヒートアイランド対策に貢献する道路整備を述べよ",cat:"環境",kw:["渋滞解消（排熱削減）","透水性舗装（蒸発散冷却）","道路緑化（日陰・蒸散・CO2吸収）"],koushi:["【原因】都市部の舗装・建築物による蓄熱・自動車排熱・緑地減少","【整備①】渋滞解消：アイドリング・低速走行による排熱削減→環状線整備・TDM","【整備②】透水性舗装：雨水を地中に浸透させ蒸発散冷却を促進","【整備③】道路緑化：街路樹による日陰・蒸散冷却・CO2吸収","【複合効果】緑化＋透水舗装の組み合わせで最大の緩和効果"]},
+{no:"140",q:"道路の空間機能の再配分について概説し配分方法を3つ挙げよ",cat:"空間再配分",kw:["背景：自動車利用減少による余剰空間","配分①：歩道・自転車道・バスレーン・LRT","配分②：防災・ライフライン","配分③：オープンスペース（賑わい）"],koushi:["【背景】都市部での自動車保有・利用の減少→車道空間の余剰が発生","【再配分の定義】従来自動車に割り当てていた道路空間を多目的に活用","【配分方法①】交通機能：歩道拡幅・自転車道・バスレーン・LRT用軌道スペースへの転換","【配分方法②】防災・ライフライン機能：避難路の拡幅・地下貯留槽・共同溝の収納","【配分方法③】オープンスペース：イベント広場・オープンカフェ・緑地化による賑わい創出","【留意点】緊急車両・バスの通行確保・段階的な社会実験"]},
+{no:"142",q:"中心市街地を歩いて暮らせるまちにする際の道路整備項目を述べよ",cat:"まちづくり",kw:["交通結節点整備（乗換円滑化）","歩道整備（歩行者優先・バリアフリー）","自転車道整備（コミュニティサイクル）"],koushi:["【背景】コンパクトシティ化・高齢化・マイカー依存からの脱却","【整備①】交通結節点の整備：バス・鉄道・自転車・徒歩のシームレス乗り換え","【整備②】歩道整備：歩行者優先化・拡幅・バリアフリー化・多言語サイン","【整備③】自転車道整備：コミュニティサイクル・自転車レーン・駐輪場のネットワーク化","【効果】中心市街地の活性化・商業消費拡大・健康増進・CO2削減","【留意点】動線の一貫した整備（点→線→面へ）"]},
+{no:"143",q:"道路の緑化の役割を3つ挙げそれぞれ説明せよ",cat:"環境",kw:["環境保全・創出（CO2吸収・景観・生物多様性）","防災（防風防雪・延焼防止）","交通安全（衝突緩衝・防眩・視認性向上）"],koushi:["【役割①】環境保全・創出：CO2吸収・景観形成・ヒートアイランド緩和・生物多様性の確保","【役割②】防災：防風・防雪機能・延焼防止・法面保護","【役割③】交通安全：衝突緩衝・防眩（対向車ヘッドライト遮断）・視認性向上","【デメリット】維持管理コスト・落葉・根の舗装破損・視距への悪影響","【留意点】樹種選定・成長後の視距確認・剪定計画の策定"]},
+{no:"145",q:"重要輸送路の防災減災のための整備項目を3つ挙げて説明せよ",cat:"防災・ネットワーク",kw:["ネットワーク化（代替路確保）","構造物の耐震化（レベル2地震動対応）","無電柱化（倒壊による閉塞防止）"],koushi:["【重要輸送路の定義】災害時の救援・物資輸送・避難に不可欠な路線（緊急輸送道路）","【整備①】ネットワーク化：代替路を確保しリダンダンシーを確保","【整備②】構造物の耐震化：橋梁・トンネルの補強→レベル2地震動に対する耐性向上","【整備③】無電柱化：電柱倒壊による道路閉塞防止","【優先順位の設定】リスク評価（被害確率×被害規模）に基づき整備","【留意点】平常時と緊急時の両方の機能を考慮した計画"]},
+{no:"146",q:"道路の空間機能の中の防災機能について説明せよ",cat:"防災・ネットワーク",kw:["延焼防止（ファイアーブレーク）","避難路（幅員確保・無電柱化）","地下貯留槽（都市型洪水対策）"],koushi:["【位置づけ】平常時の交通機能に加え、災害時には防災インフラとして機能","【機能①】延焼防止：幹線道路が火災時のファイアーブレーク（防火帯）として機能","【機能②】避難路：歩行者・車両の避難経路→歩道幅員確保・電柱地中化・段差解消","【機能③】地下貯留槽：雨水の一時貯留により都市型洪水を防止","【付加機能】ヘリポート・備蓄倉庫・防災トイレ（道の駅・SA/PA）","【留意点】緊急車両の通行幅員確保・管理体制の整備"]},
+{no:"150",q:"メンテナンスサイクルの中の「記録」について問題点を述べよ",cat:"維持管理",kw:["記録の共通化（統一様式）","記録の見える化（国民・議会への説明）","記録の共有化（他管理者への横展開）"],koushi:["【記録の位置づけ】点検→診断→措置の結果を次サイクルに活かすための情報基盤","【問題点①】記録の非共通化：自治体・管理者ごとに様式がバラバラ→比較・分析困難","【問題点②】見える化の不足：記録が内部書類に留まり予算獲得困難","【問題点③】共有化の欠如：他の管理者・設計者が参照できず知見が水平展開されない","【対策】統一様式の導入・オープンデータ化・BIM/CIMとの連携","【目標】記録の蓄積→AI診断・予防保全計画の高度化→LCC最小化"]},
+{no:"152",q:"道路構造物のメンテナンスサイクルについて述べよ",cat:"維持管理",kw:["点検（5年に1回の近接目視）","診断（4区分での健全度判定）","措置（予防保全型への転換）","記録（統一様式・見える化）"],koushi:["【背景】高度成長期に整備した構造物が一斉に老朽化→計画的なメンテナンスが急務","【サイクル①】点検：5年に1回の定期近接目視点検（道路法に基づく義務）","【サイクル②】診断：健全度を4区分で判定","【サイクル③】措置：診断結果に基づき補修・補強・架替を実施（予防保全型でLCC削減）","【サイクル④】記録：統一様式で記録→次サイクルに活用・国民への見える化","【課題】地方自治体の技術者不足・予算不足→ICT活用・民間委託"]},
+{no:"153",q:"交通結節点の整備の目的を3つ挙げて説明せよ",cat:"まちづくり",kw:["乗換の利便性（シームレスな乗り継ぎ）","モーダルシフトの推進（マイカー脱却）","中心市街地の形成・活性化"],koushi:["【定義】複数の交通手段が接続する拠点（駅前広場・バスターミナル等）","【目的①】乗換の利便性向上：鉄道・バス・タクシー・自転車・徒歩のシームレスな乗り継ぎ","【目的②】モーダルシフトの推進：マイカーから公共交通・自転車への転換","【目的③】中心市街地の形成・活性化：人流を集中させ商業・観光・にぎわいを創出","【整備内容】ロータリー・駐車場・駐輪場・バリアフリー動線・多言語サイン","【留意点】点から線・面への整備の拡張"]},
+{no:"156",q:"低炭素社会の構築に貢献する道路整備を3つ挙げそれぞれどのように貢献できるかを示せ",cat:"環境",kw:["渋滞解消（CO2排出削減）","ネットワーク化（走行距離削減）","道路緑化（CO2吸収・ヒートアイランド緩和）"],koushi:["【整備①】渋滞解消：アイドリング・低速走行によるCO2排出を削減","【整備②】ネットワーク化：最短経路での移動を可能にし走行距離・燃料消費を削減","【整備③】道路緑化：街路樹によるCO2吸収・ヒートアイランド緩和","【付加整備】EV充電インフラ（SA/PA・道の駅）・省エネ照明（LED）の更新","【留意点】整備段階のCO2排出も考慮したライフサイクルアセスメント"]},
+{no:"160",q:"環境負荷低減のための道路整備方法を述べよ",cat:"環境",kw:["CO2抑制（渋滞解消・緑化）","騒音（防音壁・排水性舗装・緑化）","生態系分断（コリドー整備）"],koushi:["【整備①】CO2・大気汚染対策：渋滞解消・道路緑化・EV対応インフラ","【整備②】騒音・振動対策：防音壁・緑化（緩衝植栽）・排水性舗装（3〜5dB低減）","【整備③】生態系分断対策：動物用コリドー（陸橋・地下道）の設置","【複合対策】排水性舗装＋緑化で騒音＋排気を同時解決","【留意点】地域の生態系・地下水・景観への影響を個別に評価"]},
+{no:"163",q:"道路のストック効果とフロー効果の違いを述べストック効果の事例を示せ",cat:"ストック効果",kw:["フロー効果：工事中の一時的な経済効果","ストック効果：供用後の継続的効果（安全・生活・生産性）"],koushi:["【フロー効果の定義】道路整備の工事期間中の経済効果（雇用・資材需要）→一時的","【ストック効果の定義】整備された道路が供用されることで継続的に生み出される効果","【ストック効果①】安全・安心効果：耐震性向上・水害リスク低減・避難路確保","【ストック効果②】生活の質の向上効果：生活環境改善・アクセス向上","【ストック効果③】生産性向上効果：移動時間短縮・輸送費低下・企業立地促進","【事例】圏央道開通後の物流拠点立地増加・観光入込客数増加"]},
+{no:"166",q:"プローブデータの活用方法を3つ挙げて説明せよ",cat:"ICT・イノベーション",kw:["交通安全対策（急ブレーキ多発箇所の特定）","交通需要予測（OD調査の代替）","渋滞対策（発生パターンの把握）"],koushi:["【定義】走行中の車両から収集するGPS・速度・急ブレーキ等のビッグデータ","【活用①】交通安全対策：急ブレーキ多発箇所の特定→科学的根拠に基づく交差点改良","【活用②】交通需要予測：OD調査の代替・将来交通量推定の精度向上","【活用③】渋滞対策：渋滞発生パターンの把握→信号制御最適化","【発展活用】ETC2.0との連携で双方向情報提供","【留意点】個人情報保護・データの標準化・オープンデータ活用"]},
+{no:"170",q:"ETC2.0の役割を3つ挙げて説明せよ",cat:"ICT・イノベーション",kw:["双方向情報伝達（観光・渋滞・事故・ビッグデータ）","渋滞解消（ノンストップ収受・ロードプライシング）","交通安全（センサー連動カーナビ）"],koushi:["【定義】従来のETCを発展させた双方向・広域通信対応の車載器・路側機システム","【役割①】双方向情報伝達：渋滞・事故・観光情報の提供＋走行データの収集","【役割②】渋滞解消：ノンストップ料金収受によるETCゲート渋滞解消","【役割③】交通安全：センサーと連動したカーナビへの危険情報提供","【将来展望】自動運転との連携・MaaS基盤・ダイナミックプライシング","【留意点】車載器普及率の向上・セキュリティ対策"]},
+{no:"171",q:"電線の地中化の方法を3つ挙げて説明せよ",cat:"防災・景観",kw:["共同溝（複数ライフライン収容・高機能）","簡易BOX・電線共同溝（電力・通信のみ・低コスト）","浅埋（最低コスト・施工短期間）"],koushi:["【必要性】無電柱化の推進（防災・景観・歩行空間確保）","【方法①】共同溝：電力・通信・ガス・水道を大型BOX構造物に収容→高コストだが機能性最大","【方法②】簡易BOX（電線共同溝）：電力・通信のみを小型BOXに収容→低コスト・狭道路向け","【方法③】浅埋：管路を浅く埋設→最も低コスト・施工期間が短い","【選定基準】道路幅員・既存埋設物・整備コスト・維持管理方法の総合判断"]},
+{no:"173",q:"道路整備にITS技術を活用する効果を3つ挙げて説明せよ",cat:"ICT・イノベーション",kw:["渋滞解消（信号最適化・VICS）","双方向情報通信（V2I・V2V）","交通安全（衝突防止・自動運転支援）"],koushi:["【ITSの定義】ICTを交通システムに活用し安全・円滑・環境に優れた交通を実現する技術体系","【効果①】渋滞解消：信号制御の最適化・VICS・ETC2.0によるドライバーの経路分散","【効果②】双方向情報通信：路車間通信（V2I）・車車間通信（V2V）でリアルタイム情報共有","【効果③】交通安全：衝突防止支援（歩行者検知）・自動運転支援","【将来】自動運転の実用化に向けたインフラ協調型システムの整備が急務"]},
+{no:"175",q:"コンパクトシティ化に伴う中心市街地での道路整備の項目を3つ挙げよ",cat:"まちづくり",kw:["交通結節点整備（ロータリー・駐車場・駐輪場）","歩道整備（拡幅・バリアフリー・UD）","アクセス整備（バス・自転車道）"],koushi:["【定義】都市機能を中心市街地に集約し、徒歩・公共交通で生活できるまちづくり","【整備①】交通結節点の整備：駅前ロータリー・バスターミナル・駐車場・駐輪場","【整備②】歩道整備：拡幅・バリアフリー化・ユニバーサルサイン・ベンチ・照明","【整備③】アクセス整備：幹線道路・バス路線・自転車道の整備","【効果】商業・医療・行政機能への徒歩アクセス向上・高齢者の外出促進","【留意点】郊外からの車アクセスも一定確保・段階的な移行計画"]},
+{no:"177",q:"道路の騒音対策について発生源対策と伝搬路対策を説明せよ",cat:"環境",kw:["発生源対策：交通流対策・透水性舗装（3〜5dB低減）","伝搬路対策：防音壁・緑化"],koushi:["【騒音の発生源】エンジン音・タイヤと路面の接触音・ブレーキ音","【発生源対策①】交通流対策：渋滞解消・速度抑制（ゾーン30）による騒音レベルの低下","【発生源対策②】透水性舗装：タイヤと路面間の空気振動を低減→3〜5dB程度の低減効果","【伝搬路対策①】防音壁：遮音壁・吸音壁の設置","【伝搬路対策②】緑化（緩衝植栽）：防音効果は小さいが複合的な環境改善","【留意点】騒音基準（環境省）との整合・設計速度・交通量に応じた対策レベル"]},
+{no:"186",q:"道路のネットワーク化の効果を3つ挙げて説明せよ",cat:"防災・ネットワーク",kw:["渋滞解消（交通分散）","利便性向上（ルート選択肢拡大）","防災・リダンダンシー（代替路確保）"],koushi:["【効果①】渋滞解消：複数路線に交通を分散させ特定路線の混雑を緩和","【効果②】利便性の向上：ルートが増え所要時間の短縮・選択肢の拡大","【効果③】防災（リダンダンシー）：1路線の被災・閉塞時に代替路で緊急輸送・避難を継続","【具体施策】ミッシングリンク解消・環状道路整備・4車線化・SIC整備","【留意点】単路線ではなく面的な整備計画が必要"]},
+{no:"190",q:"科学的根拠に基づく交通安全対策について述べよ",cat:"交通安全",kw:["プローブデータによる危険箇所特定","プローブデータによるOD・トリップ調査","センサーによる挙動解析・効果検証"],koushi:["【背景】勘・経験に依存した対策からデータに基づく客観的・効果的な対策へのシフト","【手法①】プローブデータによる危険箇所の特定：急ブレーキ・ヒヤリハットデータで抽出","【手法②】プローブデータによるトリップ調査：実際の走行経路・速度を分析","【手法③】センサー活用：道路設置カメラ・レーダーによる歩行者・自転車の挙動解析","【対策立案】データ分析→原因推定→対策設計→効果検証のPDCA","【留意点】プライバシー保護・データの精度・代表性確認"]},
+{no:"192",q:"交差点改良の目的を3つ挙げ説明しそのうちの1つについて設計上の留意点を述べよ",cat:"交通安全",kw:["渋滞解消（処理能力向上）","交通安全（歩車分離・速度抑制）","視距の改善（隅切り・障害物除去）"],koushi:["【目的①】渋滞解消：右折レーン追加・信号現示最適化・交差点拡幅","【目的②】交通安全：歩車分離・巻き込み防止・速度抑制による事故削減","【目的③】視距の改善：隅切り拡大・障害物除去による見通し確保","【設計上の留意点（視距改善）】道路構造令に基づく設計速度ごとの視距を確保","　・停止線から右左方向を見渡せる平面視距の確保","　・坂道頂上付近での縦断視距の確保","【優先順位】プローブデータ・事故統計で危険度の高い交差点から着手"]},
+{no:"193",q:"大都市圏の渋滞解消のための道路整備（ハード対策）について述べよ",cat:"渋滞対策",kw:["環状線（都心通過交通の誘導）","立体交差化（踏切・平面交差点の解消）","ボトルネック解消・交差点改良"],koushi:["【渋滞の原因】都心への一極集中・交差点での信号待ち・ボトルネック（幅員急縮・鉄道踏切）","【対策①】環状線の整備：都心通過交通を環状路に誘導→都心の混雑を大幅緩和","【対策②】立体交差化：踏切・平面交差点の解消→慢性渋滞の根本解決","【対策③】ボトルネックの解消：幅員狭小区間・合流部の改良","【対策④】交差点改良：右折レーン設置・信号現示最適化","【TDMとの連携】ハード対策のみでは限界→ロードプライシング・モーダルシフトとセット"]},
+{no:"195",q:"平面交差点を立体交差化する際のメリットとデメリットを2つずつ挙げよ",cat:"交通安全",kw:["メリット：渋滞解消・安全性向上（完全歩車分離）","デメリット：振動騒音増加・多額の整備費用"],koushi:["【メリット①】渋滞解消：信号待ちゼロ→交通処理能力が大幅向上","【メリット②】安全性向上：歩車分離が完全になり直角衝突・巻き込み事故を防止","【デメリット①】振動・騒音の増加：構造物通過時の走行音が周辺住民に影響","【デメリット②】多額の整備費用：用地取得・構造物建設コストが平面改良の数倍","【代替案】費用対効果が低い場合→ラウンドアバウト・信号現示改善・右折レーン","【留意点】施工中の交通処理・維持管理費の確保"]},
+{no:"197",q:"市町村の道路の維持管理について実施方法を述べよ",cat:"維持管理",kw:["選択と集中（重要度・リスクに応じた優先順位）","ICTの活用（ドローン・AI画像解析）","民間委託・包括委託"],koushi:["【現状の課題】市町村は管理延長が多いにも関わらず、技術者不足・財政難が深刻","【方法①】選択と集中：重要度・リスクに応じた優先順位設定","【方法②】ICTの活用：ドローン・AI画像解析・センサーによる効率的な点検","【方法③】民間委託・包括委託：専門事業者へのアウトソーシング","【付加方法】市町村間の広域連携・都道府県による支援","【留意点】委託先の品質管理・長期的な自前技術力の維持"]}
+];
+
+/* ══════════════════════════════════════════
+   TAB SWITCH
+══════════════════════════════════════════ */
+function switchTab(tab){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    if(b.getAttribute('onclick').includes("'"+tab+"'")) b.classList.add('active');
+  });
+}
+
+/* ══════════════════════════════════════════
+   LIST TAB
+══════════════════════════════════════════ */
+const ALL_CATS = [...new Set(LDATA.map(d=>d.cat))];
+let activeCats = new Set();
+let openCard = null;
+
+// init category select for quiz
+const qzCat = document.getElementById('qz-cat');
+ALL_CATS.forEach(c=>{
+  const o = document.createElement('option');
+  o.value=c; o.textContent=c; qzCat.appendChild(o);
+});
+
+// init filter tags
+const tagRow = document.getElementById('tags');
+ALL_CATS.forEach(cat=>{
+  const btn = document.createElement('button');
+  btn.className='tag'; btn.textContent=cat;
+  btn.addEventListener('click',()=>{
+    activeCats.has(cat)?activeCats.delete(cat):activeCats.add(cat);
+    document.querySelectorAll('#tags .tag').forEach((b,i)=>b.classList.toggle('active',activeCats.has(ALL_CATS[i])));
+    renderList();
+  });
+  tagRow.appendChild(btn);
+});
+
+function renderList(){
+  const q=(document.getElementById('q').value||'').trim().toLowerCase();
+  const filtered=LDATA.filter(d=>{
+    const mc=activeCats.size===0||activeCats.has(d.cat);
+    const mq=!q||d.q.toLowerCase().includes(q)||d.kw.some(k=>k.toLowerCase().includes(q))||d.cat.toLowerCase().includes(q)||d.koushi.some(k=>k.toLowerCase().includes(q));
+    return mc&&mq;
+  });
+  document.getElementById('lcnt').textContent=filtered.length+' / '+LDATA.length+' テーマ表示中';
+  const grid=document.getElementById('lgrid');
+  grid.innerHTML='';
+  if(!filtered.length){
+    const e=document.createElement('div');
+    e.className='lempty';e.textContent='該当するテーマが見つかりません';
+    grid.appendChild(e);return;
+  }
+  filtered.forEach(d=>{
+    const div=document.createElement('div');
+    div.className='lcard'+(openCard===d.no?' open':'');
+    const kwHtml=d.kw.map(k=>`<span class="kwchip">${k}</span>`).join('');
+    const koushiHtml=d.koushi.map(k=>k.startsWith('　')?`<li class="sub">${k.trim()}</li>`:`<li>${k}</li>`).join('');
+    div.innerHTML=`<div class="lcard-head"><span class="lnum">No.${d.no}</span><span class="lq">${d.q}</span><span class="lchev">▾</span></div>
+    <div class="lbadges"><span class="lbadge">${d.cat}</span></div>
+    <div class="ldetail">
+      <div class="dlabel">▶ キーワード</div>
+      <div class="dkw">${kwHtml}</div>
+      <div class="dlabel" style="margin-top:12px">▶ 論文骨子</div>
+      <ul class="dkoushi">${koushiHtml}</ul>
+    </div>`;
+    div.addEventListener('click',()=>{openCard=openCard===d.no?null:d.no;renderList();});
+    grid.appendChild(div);
+  });
+}
+renderList();
+
+/* ══════════════════════════════════════════
+   QUIZ TAB
+══════════════════════════════════════════ */
+let quizQ=[], quizIdx=0, scores={ok:0,mid:0,ng:0}, ngList=[];
+function shuffle(a){return a.slice().sort(()=>Math.random()-.5);}
+
+function startQuiz(){
+  const cat=document.getElementById('qz-cat').value;
+  const cnt=document.getElementById('qz-count').value;
+  let pool=cat==='all'?LDATA:LDATA.filter(d=>d.cat===cat);
+  pool=shuffle(pool);
+  if(cnt!=='all') pool=pool.slice(0,parseInt(cnt));
+  quizQ=pool; quizIdx=0; scores={ok:0,mid:0,ng:0}; ngList=[];
+  document.getElementById('qprog').textContent='';
+  renderQuizCard();
+}
+
+function renderQuizCard(){
+  const area=document.getElementById('qarea');
+  if(quizIdx>=quizQ.length){renderResult();return;}
+  const d=quizQ[quizIdx], total=quizQ.length;
+  document.getElementById('qprog').textContent=(quizIdx+1)+' / '+total+' 問';
+  const kwHtml=d.kw.map(k=>`<span>${k}</span>`).join('');
+  const koushiHtml=d.koushi.map(k=>k.startsWith('　')?`<li class="sub">${k.trim()}</li>`:`<li>${k}</li>`).join('');
+  area.innerHTML=`
+  <div class="qcard">
+    <div class="qno">問題 ${quizIdx+1} / ${total} ｜ No.${d.no}</div>
+    <span class="qcat">${d.cat}</span>
+    <div class="qq">${d.q}</div>
+    <div class="qactions">
+      <button class="show-ans-btn" id="show-ans-btn" onclick="showAns()">解答・骨子を見る</button>
+    </div>
+    <div class="ans-area" id="ans-area">
+      <div class="ans-lbl">▶ キーワード</div>
+      <div class="ans-kw">${kwHtml}</div>
+      <div class="ans-lbl" style="margin-top:12px">▶ 論文骨子</div>
+      <ul class="ans-koushi">${koushiHtml}</ul>
+      <div class="rate-row" id="rate-row" style="margin-top:16px">
+        <span class="rlbl">自己評価：</span>
+        <button class="rbtn r-ok" onclick="rate('ok')">✓ 完璧</button>
+        <button class="rbtn r-mid" onclick="rate('mid')">△ あいまい</button>
+        <button class="rbtn r-ng" onclick="rate('ng')">✗ 要復習</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function showAns(){
+  document.getElementById('ans-area').classList.add('show');
+  document.getElementById('rate-row').classList.add('show');
+  document.getElementById('show-ans-btn').style.display='none';
+}
+
+function rate(r){
+  scores[r]++;
+  if(r==='ng') ngList.push(quizQ[quizIdx]);
+  quizIdx++;
+  renderQuizCard();
+}
+
+function renderResult(){
+  const total=quizQ.length, pct=Math.round(scores.ok/total*100);
+  const emoji=pct>=80?'🎉':pct>=50?'💪':'📝';
+  const ngHtml=ngList.length===0?'':`
+    <div class="review-list">
+      <div class="review-title">✗ 要復習テーマ（${ngList.length}問）</div>
+      ${ngList.map(d=>`<div class="review-item">No.${d.no}　${d.q}</div>`).join('')}
+    </div>`;
+  document.getElementById('qarea').innerHTML=`
+  <div class="result-box">
+    <div class="rtitle">${emoji} クイズ完了</div>
+    <div class="rscore">${pct}<span style="font-size:20px">%</span></div>
+    <div class="rbars">
+      <div class="rbar ok">✓ 完璧　${scores.ok}問</div>
+      <div class="rbar mid">△ あいまい　${scores.mid}問</div>
+      <div class="rbar ng">✗ 要復習　${scores.ng}問</div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:1rem;flex-wrap:wrap">
+      <button class="qbtn start" onclick="startQuiz()">▶ もう一度（同条件）</button>
+      <button class="qbtn sec" onclick="retryNG()" ${ngList.length===0?'disabled':''}>✗ 要復習のみ再挑戦</button>
+    </div>
+    ${ngHtml}
+  </div>`;
+  document.getElementById('qprog').textContent='';
+}
+
+function retryNG(){
+  if(!ngList.length) return;
+  quizQ=shuffle(ngList); quizIdx=0; scores={ok:0,mid:0,ng:0}; ngList=[];
+  document.getElementById('qprog').textContent='';
+  renderQuizCard();
+}
+</script>
+</body>
+</html>

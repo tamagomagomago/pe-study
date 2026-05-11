@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技術士 建設部門「道路」 学習ツール</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+  :root{--bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c28;--border:#2a2a3d;--accent:#4f8cff;--accent2:#ff4f7a;--success:#00e5a0;--warning:#ffb84f;--text:#e8e8f0;--text-dim:#7a7a9a}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+  .wrap{width:100%;max-width:520px}
+  .top{text-align:center;margin-bottom:40px}
+  .label{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:.12em;margin-bottom:10px}
+  h1{font-size:22px;font-weight:700;line-height:1.4;margin-bottom:8px}
+  .sub{font-size:13px;color:var(--text-dim);line-height:1.6}
+  .cards{display:flex;flex-direction:column;gap:12px}
+  .card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;text-decoration:none;color:var(--text);transition:all .18s;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,140,255,.06),transparent);opacity:0;transition:opacity .18s}
+  .card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,140,255,.12)}
+  .card:hover::before{opacity:1}
+  .card-tag{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.1em;margin-bottom:8px}
+  .card h2{font-size:16px;font-weight:700;margin-bottom:6px}
+  .card p{font-size:12px;color:var(--text-dim);line-height:1.6}
+  .card-arrow{position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--border);transition:color .18s,right .18s}
+  .card:hover .card-arrow{color:var(--accent);right:18px}
+  .badges{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .badge{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid var(--border);color:var(--text-dim);background:var(--surface2);font-family:'Space Mono',monospace}
+  .badge.a{border-color:rgba(79,140,255,.35);color:var(--accent)}
+  .badge.b{border-color:rgba(255,184,79,.35);color:var(--warning)}
+  .badge.c{border-color:rgba(0,229,160,.35);color:var(--success)}
+  .footer{margin-top:40px;text-align:center;font-size:11px;color:var(--text-dim);font-family:'Space Mono',monospace}
+  .divider{width:40px;height:1px;background:var(--border);margin:32px auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="label">PE EXAM / CIVIL — ROAD</div>
+    <h1>技術士 建設部門<br>「道路」 学習ツール</h1>
+    <p class="sub">必須科目Ⅰ 建設一般 ／ 選択科目Ⅱ 専門対策<br>試験対策に特化した2つのツールを収録</p>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="road-quiz.html">
+      <div class="card-tag">REQUIRED — 必須科目Ⅰ</div>
+      <h2>建設一般 Active Recall Quiz</h2>
+      <p>予算概要ベース6テーマ ＋ 第6次社会資本整備重点計画4重点目標。論文フロー形式で学習。記述式・4択式を切り替え可。苦手問題を自動抽出。</p>
+      <div class="badges">
+        <span class="badge a">予算概要 6テーマ</span>
+        <span class="badge b">重点計画 4目標</span>
+        <span class="badge c">計32+問</span>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+
+    <a class="card" href="road-study.html">
+      <div class="card-tag">SELECTIVE — 選択科目Ⅱ</div>
+      <h2>専門対策ツール（論文骨子 ＋ クイズ）</h2>
+      <p>設計系・制度系の13概念整理（計画交通量・視距・路肩・舗装種別 など）と、専門Ⅱ-2対応の論文骨子39テーマ。カテゴリフィルタ・クイズ機能付き。</p>
+      <div class="badges">
+        <span class="badge a">設計系概念 13項目</span>
+        <span class="badge b">論文骨子 39問</span>
+        <span class="badge c">クイズ</span>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+  </div>
+
+  <div class="divider"></div>
+  <div class="footer">海の日まで、あと少し。</div>
+</div>
+</body>
+</html>
