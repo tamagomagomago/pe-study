@@ -148,16 +148,16 @@ body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:14
 </div>
 
 <div class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('concept')">📐 設計系概念整理</button>
+  <button class="tab-btn active" onclick="switchTab('essay')">✍️ 論文の書き方</button>
+  <button class="tab-btn" onclick="switchTab('concept')">📐 設計系概念整理</button>
   <button class="tab-btn" onclick="switchTab('list')">📋 論文骨子一覧</button>
   <button class="tab-btn" onclick="switchTab('quiz')">🎯 クイズ</button>
-  <button class="tab-btn" onclick="switchTab('essay')">✍️ 論文の書き方</button>
 </div>
 
 <!-- ═══════════════════════════════════════════
      TAB 1: 設計系・制度系 概念整理
 ═══════════════════════════════════════════ -->
-<div id="tab-concept" class="tab-content active">
+<div id="tab-concept" class="tab-content">
 <div class="main">
 
   <span class="section-title">【設計系メイン】 7概念</span>
@@ -338,11 +338,68 @@ const ALL_CATS = [...new Set(LDATA.map(d=>d.cat))];
 let activeCats = new Set();
 let openCard = null;
 
+/* ── assign source to LDATA ── */
+LDATA.forEach(d => d._src = '論文骨子一覧');
+
+/* ── concept quiz data ── */
+const CONCEPT_QUIZ = [...CONCEPTS_MAIN, ...CONCEPTS_ADD, ...CONCEPTS_SUB].map((c,i) => ({
+  no: 'C'+(i+1),
+  _src: '設計系概念整理',
+  cat: '設計系概念',
+  q: `【${c.title}】定義・目的・主な数値を答えよ`,
+  kw: [c.title, c.tag],
+  koushi: [
+    `【何か・定義】${c.what}`,
+    `【なぜ設定するか】${c.why}`,
+    `【主な数値・体系】${c.data}`
+  ]
+}));
+
+/* ── essay quiz data ── */
+const ESSAY_QUIZ = [
+  {no:'E1',_src:'論文の書き方',cat:'論文の書き方',
+   q:'①調査・検討すべき事項の基本構成を答えよ',
+   kw:['調査すべき事項×2','検討すべき事項×1','タイトル（1行）＋内容（4〜5行・2文）'],
+   koushi:['調査すべき事項を2つ、検討すべき事項を1つ書く','それぞれタイトル（1行）＋内容（4〜5行・2文）の形式','（　）のタイトルはすべて名詞で書く']},
+  {no:'E2',_src:'論文の書き方',cat:'論文の書き方',
+   q:'（１）（２）調査すべき事項と（３）検討すべき事項の書き方の違いを答えよ',
+   kw:['（１）（２）：〇〇を調査する。','（３）：〇〇を検討する。','検討は効果・評価・対策など頭を使うもの'],
+   koushi:['（　）のタイトルはすべて名詞で書く','（１）（２）は「〇〇を調査する。」と書く','（３）は「〇〇を検討する。」と書く','検討すべき事項は効果・評価・対策など頭を使うものを選ぶ']},
+  {no:'E3',_src:'論文の書き方',cat:'論文の書き方',
+   q:'調査すべき事項の4つの分類（テーマ選びの参考）を答えよ',
+   kw:['移動・利用状況','施設の状況','上位・関連計画','意向'],
+   koushi:['【移動・利用状況】交通状況、移動状況、バスの利用状況など','【施設の状況】道路構造、道路ネットワーク、バス運行状況','【上位・関連計画】将来計画、関連事業計画','【意向】利用者ニーズ、住民実感']},
+  {no:'E4',_src:'論文の書き方',cat:'論文の書き方',
+   q:'②業務を進める手順の基本フローを答えよ',
+   kw:['現状把握','要因分析','対策立案','効果検証（＝業務成果）'],
+   koushi:['基本フロー：現状把握→要因分析→対策立案→効果検証','最後の項目は必ず業務成果（計画策定業務なら「計画策定」）','タイトルは見ただけで業務成果のイメージが湧くよう具体的に書く','例（渋滞対策）：「渋滞発生状況の把握」→「渋滞要因分析」→「渋滞対策の立案」→「渋滞対策の効果検証」']},
+  {no:'E5',_src:'論文の書き方',cat:'論文の書き方',
+   q:'各手順の文章構成（1文目・2文目）を答えよ',
+   kw:['1文目：タイトルの繰り返し','2文目：〜に留意し、〜を工夫する。'],
+   koushi:['1文目：タイトルの繰り返し（何をするかを明確に）','2文目：「〜に留意し、〜を工夫する。」の形で書く','一つ目の手順（現状把握）では①で挙げた調査すべき事項の内容を回収する']},
+  {no:'E6',_src:'論文の書き方',cat:'論文の書き方',
+   q:'③関係者との調整方法の文章構成を答えよ',
+   kw:['1文目：誰と何を調整するか','2文目以降：留意点と調整方策'],
+   koushi:['1文目：業務を効率的・効果的に進めるために、誰と何を調整するかを書く','2文目以降：登場させた関係者とどのような点に留意し、どのような調整方策をとるかを書く']},
+  {no:'E7',_src:'論文の書き方',cat:'論文の書き方',
+   q:'関係者調整のポイント5つを答えよ',
+   kw:['制約条件の整理','関係者全員で議論','個別に議論','定量データを基に議論','マイナス面も事前共有'],
+   koushi:['①制約条件の整理：論点発散防止のため予算・空間などの制約を整理して議論する','②関係者全員で議論：個別に話すと自分のことしか考えないため全員で議論する','③個別に議論：全体では話が進まないため個別に議論する（②の逆）','④定量データを基に：感覚での議論を防ぐ','⑤マイナス面も事前共有：完成後に文句を言われないよう想定されるマイナス面も事前に伝える']},
+  {no:'E8',_src:'論文の書き方',cat:'論文の書き方',
+   q:'80点を取るためのポイントは？地域特徴を盛り込む3箇所を答えよ',
+   kw:['①調査・検討すべき事項','②各手順の留意・工夫事項','③関係者との調整方法'],
+   koushi:['問題文に記載されている担当地域の特徴を以下3箇所に盛り込む','①調査・検討すべき事項','②各手順の留意すべき事項・工夫を要する事項','③関係者との調整方法','例：カーボンニュートラル→検討事項に「渋滞解消によるCO₂排出量の削減効果」','例：中心市街地→調査に「歩行者交通量」、関係者に「商工会等」を入れる']}
+];
+
+/* ── unified quiz pool ── */
+const QUIZ_POOL = [...CONCEPT_QUIZ, ...LDATA, ...ESSAY_QUIZ];
+const SRC_OPTIONS = ['設計系概念整理','論文骨子一覧','論文の書き方'];
+
 // init category select for quiz
 const qzCat = document.getElementById('qz-cat');
-ALL_CATS.forEach(c=>{
+SRC_OPTIONS.forEach(s=>{
   const o = document.createElement('option');
-  o.value=c; o.textContent=c; qzCat.appendChild(o);
+  o.value=s; o.textContent=s; qzCat.appendChild(o);
 });
 
 // init filter tags
@@ -399,9 +456,9 @@ let quizQ=[], quizIdx=0, scores={ok:0,mid:0,ng:0}, ngList=[];
 function shuffle(a){return a.slice().sort(()=>Math.random()-.5);}
 
 function startQuiz(){
-  const cat=document.getElementById('qz-cat').value;
+  const src=document.getElementById('qz-cat').value;
   const cnt=document.getElementById('qz-count').value;
-  let pool=cat==='all'?LDATA:LDATA.filter(d=>d.cat===cat);
+  let pool=src==='all'?QUIZ_POOL:QUIZ_POOL.filter(d=>d._src===src);
   pool=shuffle(pool);
   if(cnt!=='all') pool=pool.slice(0,parseInt(cnt));
   quizQ=pool; quizIdx=0; scores={ok:0,mid:0,ng:0}; ngList=[];
@@ -489,7 +546,7 @@ function retryNG(){
 <!-- ═══════════════════════════════════════════
      TAB 4: 論文の書き方
 ═══════════════════════════════════════════ -->
-<div id="tab-essay" class="tab-content">
+<div id="tab-essay" class="tab-content active">
 <div class="essay-wrap">
 
   <!-- ① 調査・検討すべき事項 -->
