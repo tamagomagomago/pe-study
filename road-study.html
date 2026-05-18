@@ -117,6 +117,27 @@ body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:14
 .review-list{text-align:left;margin-top:1.5rem;border-top:1px solid #f0f0e8;padding-top:1rem}
 .review-title{font-size:12px;font-weight:700;color:#e74c3c;margin-bottom:8px}
 .review-item{font-size:13px;color:#444;padding:4px 0;border-bottom:1px solid #f5f5f2}
+
+/* ── ESSAY STRUCTURE TAB ── */
+.essay-wrap{max-width:800px;margin:0 auto;padding:1rem 1rem 3rem}
+.essay-section{background:#fff;border:1px solid #e0e0d8;border-radius:12px;margin-bottom:1.2rem;overflow:hidden}
+.essay-section-head{background:#1a1a2e;color:#fff;padding:.75rem 1.2rem;display:flex;align-items:center;gap:10px}
+.essay-section-num{font-size:20px;font-weight:700;font-family:"Space Mono",monospace;color:#8888cc;min-width:28px}
+.essay-section-title{font-size:15px;font-weight:700;letter-spacing:.03em}
+.essay-section-body{padding:1rem 1.2rem}
+.essay-rule{background:#fafaf7;border-left:4px solid #1a1a2e;border-radius:0 8px 8px 0;padding:.75rem 1rem;margin-bottom:.9rem;font-size:13px;line-height:1.7;color:#222}
+.essay-rule:last-child{margin-bottom:0}
+.essay-rule strong{display:block;font-size:11px;font-weight:700;color:#1a1a2e;letter-spacing:.07em;margin-bottom:4px}
+.essay-example-box{background:#EBF4FB;border:1px solid #b5d4f4;border-radius:8px;padding:.75rem 1rem;margin-top:.5rem;font-size:12px;color:#185FA5;line-height:1.7}
+.essay-example-box strong{font-size:10px;letter-spacing:.07em;display:block;margin-bottom:3px;color:#185FA5}
+.essay-cat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:.5rem}
+.essay-chip{font-size:12px;padding:3px 10px;border-radius:10px;border:1px solid #c8dff5;background:#EBF4FB;color:#185FA5}
+.essay-chip.green{border-color:#a9dfc8;background:#eafaf1;color:#1e8449}
+.essay-chip.orange{border-color:#f5c6a0;background:#fef6ec;color:#935116}
+.essay-tip{background:#fff8e1;border:1px solid #f9ca74;border-radius:8px;padding:.75rem 1rem;margin-bottom:.9rem;font-size:13px;line-height:1.7;color:#333}
+.essay-tip strong{display:block;font-size:11px;font-weight:700;color:#b7770d;letter-spacing:.07em;margin-bottom:4px}
+.essay-tip-example{background:#fff3cd;border-radius:6px;padding:.5rem .75rem;margin-top:.5rem;font-size:12px;color:#7d5000;line-height:1.7}
+.essay-divider{height:1px;background:#e0e0d8;margin:.8rem 0}
 </style>
 </head>
 <body>
@@ -130,6 +151,7 @@ body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:14
   <button class="tab-btn active" onclick="switchTab('concept')">📐 設計系概念整理</button>
   <button class="tab-btn" onclick="switchTab('list')">📋 論文骨子一覧</button>
   <button class="tab-btn" onclick="switchTab('quiz')">🎯 クイズ</button>
+  <button class="tab-btn" onclick="switchTab('essay')">✍️ 論文の書き方</button>
 </div>
 
 <!-- ═══════════════════════════════════════════
@@ -463,5 +485,156 @@ function retryNG(){
   renderQuizCard();
 }
 </script>
+
+<!-- ═══════════════════════════════════════════
+     TAB 4: 論文の書き方
+═══════════════════════════════════════════ -->
+<div id="tab-essay" class="tab-content">
+<div class="essay-wrap">
+
+  <!-- ① 調査・検討すべき事項 -->
+  <div class="essay-section">
+    <div class="essay-section-head">
+      <span class="essay-section-num">①</span>
+      <span class="essay-section-title">調査、検討すべき事項</span>
+    </div>
+    <div class="essay-section-body">
+
+      <div class="essay-rule">
+        <strong>基本構成</strong>
+        調査すべき事項を<b>2つ</b>、検討すべき事項を<b>1つ</b>書く。<br>
+        それぞれ「タイトル（1行）＋内容（4〜5行・2文）」の形式。
+      </div>
+
+      <div class="essay-rule">
+        <strong>（１）（２）調査すべき事項 ― 書き方のルール</strong>
+        （　）のタイトルは<b>名詞</b>で書く。<br>
+        タイトル行は「〇〇を<b>調査する</b>。」と結ぶ。
+        <div class="essay-example-box">
+          <strong>選びやすい調査テーマ例</strong>
+          【移動・利用状況】交通状況、移動状況、バスの利用状況 など<br>
+          【施設の状況】道路構造、道路ネットワーク、バス運行状況<br>
+          【上位・関連計画】将来計画、関連事業計画<br>
+          【意向】利用者ニーズ、住民実感
+        </div>
+      </div>
+
+      <div class="essay-rule">
+        <strong>（３）検討すべき事項 ― 書き方のルール</strong>
+        （　）のタイトルは<b>名詞</b>で書く。<br>
+        タイトル行は「〇〇を<b>検討する</b>。」と結ぶ。<br>
+        内容は「効果・評価・対策」など<b>頭を使うもの</b>を選ぶ。
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ② 業務を進める手順 -->
+  <div class="essay-section">
+    <div class="essay-section-head">
+      <span class="essay-section-num">②</span>
+      <span class="essay-section-title">業務を進める手順</span>
+    </div>
+    <div class="essay-section-body">
+
+      <div class="essay-rule">
+        <strong>基本フロー（この流れを軸にする）</strong>
+        <div class="essay-cat-chips">
+          <span class="essay-chip">現状把握</span>
+          <span class="essay-chip">→ 要因分析</span>
+          <span class="essay-chip">→ 対策立案</span>
+          <span class="essay-chip green">→ 効果検証（最終＝業務成果）</span>
+        </div>
+        <div class="essay-example-box" style="margin-top:.75rem">
+          <strong>タイトルの具体化イメージ（渋滞対策の場合）</strong>
+          現状把握 →「交通状況・渋滞発生状況の把握」<br>
+          要因分析 →「渋滞要因分析」<br>
+          対策立案 →「渋滞対策の立案」<br>
+          効果検証 →「渋滞対策の効果検証」
+        </div>
+      </div>
+
+      <div class="essay-rule">
+        <strong>最後の項目は必ず業務成果</strong>
+        渋滞対策をする業務なら「対策立案」、計画策定業務なら「計画策定」。<br>
+        タイトルを見ただけで業務成果のイメージが湧くように具体的に書く。
+      </div>
+
+      <div class="essay-rule">
+        <strong>一つ目の手順で①の調査事項を回収する</strong>
+        現状把握の手順内で、①で挙げた「調査すべき事項」の内容を拾い上げる。
+      </div>
+
+      <div class="essay-rule">
+        <strong>各手順の文章構成</strong>
+        1文目：タイトルの繰り返し（何をするかを明確に）<br>
+        2文目：留意点と工夫点を「〜に<b>留意し</b>、〜を<b>工夫する</b>。」の形で書く。
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ③ 関係者との調整方法 -->
+  <div class="essay-section">
+    <div class="essay-section-head">
+      <span class="essay-section-num">③</span>
+      <span class="essay-section-title">関係者との調整方法</span>
+    </div>
+    <div class="essay-section-body">
+
+      <div class="essay-rule">
+        <strong>文章構成</strong>
+        1文目：この業務を効率的・効果的に進めるために、<b>誰と何を調整する必要があるか</b>を書く。<br>
+        2文目以降：登場させた関係者とどのような点に留意し、どのような<b>調整方策</b>をとるか書く。
+      </div>
+
+      <div class="essay-rule">
+        <strong>調整のポイント（思いつかない場合はここから選ぶ）</strong>
+        <div class="essay-cat-chips" style="margin-top:.4rem">
+          <span class="essay-chip orange">制約条件の整理</span>
+          <span class="essay-chip orange">関係者全員で議論</span>
+          <span class="essay-chip orange">個別に議論</span>
+          <span class="essay-chip orange">定量データを基に議論</span>
+          <span class="essay-chip orange">マイナス面も事前に共有</span>
+        </div>
+        <div class="essay-example-box" style="margin-top:.75rem">
+          <strong>各ポイントの説明</strong>
+          <b>制約条件の整理：</b>論点がずれたり発散しないよう、予算や空間・面積などの制約を整理したうえで議論する<br>
+          <b>関係者全員で議論：</b>個別に話すと自分のことしか考えないため、全員で議論する<br>
+          <b>個別に議論：</b>全体で議論するとなかなか話が進まないため個別に議論する<br>
+          <b>定量データを基に：</b>感覚での議論を防ぐために定量的なデータを基に議論する<br>
+          <b>マイナス面も事前共有：</b>完成してから文句を言われないよう、想定されるマイナス面も含めて事前に伝える
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ポイント -->
+  <div class="essay-section">
+    <div class="essay-section-head">
+      <span class="essay-section-num" style="color:#f9ca74">★</span>
+      <span class="essay-section-title">80点を取るためのポイント</span>
+    </div>
+    <div class="essay-section-body">
+
+      <div class="essay-tip">
+        <strong>問題文に記載されている地域の特徴を3箇所に盛り込む</strong>
+        「調査・検討すべき事項」「各手順の留意・工夫事項」「関係者との調整方法」に、問題文のキーワードを入れ込むことで加点される。
+        <div class="essay-tip-example">
+          <b>カーボンニュートラルの推進</b>が記載されている場合<br>
+          → 検討すべき事項に「渋滞解消によるCO₂排出量の削減効果」を入れる<br><br>
+          <b>中心市街地</b>が記載されている場合<br>
+          → 調査すべき事項に「歩行者交通量」を入れる<br>
+          → 関係者に「中心市街地の商工会等」を入れ、地域の魅力向上のアイデアや協働体制づくりを書く
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</div>
+
 </body>
 </html>
